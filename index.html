@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koreksi LJK ASAS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d1f22">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+// buka langsung versi yang terakhir dipilih (kecuali ingin memilih ulang)
+try { const v = localStorage.getItem('ljk-variant'); if (v && !/[?&]pilih/.test(location.search)) location.replace(v); } catch (e) { }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#111316);--paper:light-dark(#fff,#1b1e23);--ink:light-dark(#15171b,#eceef1);--mute:light-dark(#5d636d,#9aa1ac);--line:light-dark(#d9dcd6,#2e333b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+header{background:#1d1f22;color:#fff;padding:22px max(4vw,16px)}
+header div,main{max-width:780px;margin:auto}
+h1{margin:0;font-size:24px;font-weight:800}
+header p{margin:4px 0 0;color:#b9bec6;font-size:14px}
+main{padding:18px max(4vw,14px) 40px;display:grid;gap:12px}
+a.opt{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+a.opt:hover,a.opt:focus-visible{border-color:var(--ink);outline:none}
+a.opt b{font-size:19px;display:block}
+a.opt span{color:var(--mute);font-size:15px}
+.go{float:right;font-weight:800;font-size:22px;line-height:1}
+p.note{color:var(--mute);font-size:14px;margin:6px 2px}
+</style>
+</head>
+<body>
+<header><div><h1>Koreksi LJK · ASAS 2026/2027</h1><p>UPT SMP Negeri 1 Montong — pilih tempat penyimpanan hasil</p></div></header>
+<main>
+  <a class="opt" href="hp.html"><span class="go">›</span><b>Penyimpanan HP</b><span>Paling sederhana, tanpa akun. Data hanya ada di HP ini, jadi unduh cadangan secara berkala.</span></a>
+  <a class="opt" href="github.html"><span class="go">›</span><b>Penyimpanan GitHub</b><span>Data tersimpan di repository GitHub privat dan bisa dibuka dari HP mana pun. Perlu token akses.</span></a>
+  <a class="opt" href="gdrive.html"><span class="go">›</span><b>Penyimpanan Google Drive</b><span>Setiap hasil langsung masuk Google Sheet, dan rekap satu sekolah terkumpul di satu file.</span></a>
+  <p class="note">Versi yang dipilih akan dibuka otomatis setiap kali aplikasi dijalankan. Untuk berganti, ketuk “Ganti versi” di bagian atas aplikasi.</p>
+  <p class="note">Ketiganya memakai kamera otomatis, kunci jawaban, dan unduhan Excel yang sama. Di HP yang sama, ketiga versi memakai data yang sama, jadi Anda bisa berpindah versi kapan saja tanpa kehilangan hasil.</p>
+</main>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
+</body>
+</html>

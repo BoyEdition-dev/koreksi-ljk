@@ -1,0 +1,17 @@
+{
+  "name": "Koreksi LJK ASAS — SMPN 1 Montong",
+  "short_name": "Koreksi LJK",
+  "description": "Koreksi otomatis LJK ASAS dari foto: nilai langsung muncul, rekap Excel.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f1",
+  "theme_color": "#1d1f22",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

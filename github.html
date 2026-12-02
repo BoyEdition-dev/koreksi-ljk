@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koreksi LJK · GitHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alat kerja guru — tenang, jelas, cepat dibaca di HP saat mengoreksi tumpukan lembar.
+   IDEA: lembar LJK itu sendiri — bingkai hitam tebal, pita judul hitam, bubble bulat yang dihitamkan.
+   PICTURE: foto LJK dengan lingkaran hasil koreksi (hijau benar, merah salah) dan nilai besar di sampingnya.
+   COLOUR and TYPE: kertas putih, tinta hitam pita LJK, biru logo sekolah sebagai aksen; Plus Jakarta Sans.
+   LAYOUT: satu kolom ≤780px, pita navigasi hitam seperti pita judul LJK, kartu hasil di atas grid jawaban. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#111316);--paper:light-dark(#fff,#1b1e23);--ink:light-dark(#15171b,#eceef1);--mute:light-dark(#5d636d,#9aa1ac);--line:light-dark(#d9dcd6,#2e333b);--band:light-dark(#1d1f22,#000);--acc:light-dark(#1747c8,#7ea0ff);--ok:light-dark(#137a43,#4fd18b);--okb:light-dark(#e3f4ea,#173826);--bad:light-dark(#c62d25,#ff7a70);--badb:light-dark(#fbe7e5,#40201d);--warn:light-dark(#9a6a00,#f5c04a);--warnb:light-dark(#fff3d1,#3a3018)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+header{background:var(--band);color:#fff;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.hd{max-width:780px;margin:auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
+.store{font-size:13px;color:#b9bec6}
+nav{max-width:780px;margin:10px auto 0;display:flex;gap:4px}
+nav a{flex:1;text-align:center;color:#c9cdd3;text-decoration:none;font-weight:600;padding:10px 6px 12px;border-bottom:3px solid transparent;font-size:15px}
+nav a[aria-current]{color:#fff;border-color:#fff}
+main{max-width:780px;margin:auto;padding:18px max(4vw,14px) 60px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:24px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri,.btn.pri{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] button.pri,:root[data-theme=dark] .btn.pri{background:#eceef1;color:#111;border-color:#eceef1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri,:root:not([data-theme=light]) .btn.pri{background:#eceef1;color:#111;border-color:#eceef1}}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.drop{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:12px}
+.drop .btn{min-height:96px;flex-direction:column;font-size:16px;text-align:center}
+.drop .btn small{font-weight:500;font-size:13px;color:inherit;opacity:.75}
+.drop input{display:none}
+.drop .btn.off{opacity:.4;pointer-events:none}
+.sheet{display:flex;gap:6px;align-items:center;margin:8px 0 2px}
+.sheet span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:inline-grid;place-items:center;font-size:11px;font-weight:800}
+.sheet span.f{background:var(--ink);color:var(--paper)}
+ol.tips{margin:6px 0 0;padding-left:20px;font-size:15px}ol.tips li{margin-bottom:4px}
+.score{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center}
+.big{font-size:clamp(52px,14vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.bsk{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:14px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.warn{background:var(--warnb);color:var(--warn)}
+.ov{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;margin:12px 0;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.q{min-height:44px;padding:4px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:16px;display:flex;justify-content:center;align-items:center;gap:5px;position:relative}
+.q b{font-weight:500;font-size:12px;color:var(--mute)}
+.q i{font-style:normal;font-size:11px;font-weight:700;color:var(--ok);position:absolute;right:4px;top:1px}
+.q.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.q.bad{background:var(--badb);border-color:var(--bad);color:var(--bad)}
+.q.uns{box-shadow:0 0 0 3px var(--warn)}
+.q.ign{opacity:.4}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.msg{padding:10px 12px;border-radius:10px;font-size:15px;margin:10px 0}
+.msg.warn{background:var(--warnb);color:var(--warn)}.msg.bad{background:var(--badb);color:var(--bad)}.msg.ok{background:var(--okb);color:var(--ok)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.actions>*{flex:1 1 150px}
+.krow{display:grid;grid-template-columns:2.2em repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;margin-top:12px}
+.krow span{font-weight:700;font-size:14px;color:var(--mute);text-align:right;padding-right:4px}
+.krow button{min-height:40px;padding:0;border-radius:50%;aspect-ratio:1;max-width:44px;border-width:1.5px;font-size:14px;justify-self:center;width:100%}
+.krow button.on{background:var(--ink);color:var(--paper)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:6px 12px;font-size:14px;border-radius:99px;border:1.5px solid var(--line);font-weight:600}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.chip em{font-style:normal;opacity:.7;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--bg);border-radius:10px;padding:10px}.stat b{display:block;font-size:24px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.del button{min-height:36px;min-width:40px;padding:4px 8px;font-size:13px;border-color:var(--line)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.busy{display:flex;align-items:center;gap:12px;font-weight:600}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
+#live{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#live[hidden]{display:none}
+.lvwrap{position:relative;flex:1;min-height:0}
+#vid,#lv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lvbar{position:absolute;top:0;left:0;right:0;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px 26px;color:#fff;font-weight:700;font-size:17px;background:linear-gradient(#000c,transparent);text-wrap:balance}
+.lvctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 20px calc(16px + env(safe-area-inset-bottom));background:#000;color:#fff;gap:10px}
+.lvctl button{background:transparent;color:#fff;border-color:#fff6;justify-self:start}
+.lvctl .shot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#ffffff30;padding:0;justify-self:center}
+.lvctl .cnt{justify-self:end;font-size:14px;color:#c9cdd3;text-align:right}
+.drop .btn.wide{grid-column:1/-1;min-height:110px;font-size:18px}
+@media(max-width:600px){h2{font-size:21px}.grid{gap:5px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.hide-s{display:none}.drop{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d1f22">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header>
+  <div class="hd"><h1>Koreksi LJK · ASAS 2026/2027 <span style="font-weight:600;font-size:13px;color:#b9bec6">· Penyimpanan GitHub</span></h1><a href="index.html?pilih" style="color:#b9bec6;font-size:13px">Ganti versi</a><span class="store" id="storeNote">Memuat penyimpanan…</span></div>
+  <nav><a href="#scan" data-v="scan">Scan</a><a href="#kunci" data-v="kunci">Kunci</a><a href="#rekap" data-v="rekap">Rekap nilai</a></nav>
+</header>
+<main>
+<section class="view" id="v-scan">
+  <div id="scanHome">
+    <div class="card">
+      <h2>Foto LJK, nilai langsung keluar</h2>
+      <p class="mute">Untuk LJK UPT SMP Negeri 1 Montong (50 soal A–D). Mapel dibaca otomatis dari bubble mata pelajaran.</p>
+      <div class="row">
+        <div><label for="kelasNow">Kelas yang dikoreksi</label><select id="kelasNow"></select></div>
+        <div style="flex:0 1 150px"><label for="absenNext">Mulai dari absen</label><input id="absenNext" inputmode="numeric" placeholder="otomatis" autocomplete="off"></div>
+      </div>
+      <p class="mute" id="kelasHint" style="margin:8px 0 0"></p>
+      <div class="drop">
+        <button class="btn pri wide" id="bLive">Kamera otomatis<small>Arahkan ke LJK — terfoto sendiri saat HP diam</small></button>
+        <label class="btn" for="fCam">Foto manual<small>Aplikasi kamera HP</small><input type="file" id="fCam" accept="image/*" capture="environment"></label>
+        <label class="btn" for="fFiles">Pilih file / hasil scanner<small>Banyak foto atau PDF sekaligus</small><input type="file" id="fFiles" accept="image/*,application/pdf" multiple></label>
+      </div>
+      <div id="homeMsg"></div>
+      <button id="bInstall" hidden style="width:100%;margin-top:10px">Pasang sebagai aplikasi di HP</button>
+    </div>
+    <div class="card">
+      <h3>Agar terbaca dengan baik</h3>
+      <ol class="tips">
+        <li>Letakkan LJK di alas yang lebih gelap dari kertas, arahkan HP tegak lurus dari atas.</li>
+        <li>Keempat sudut <b>bingkai hitam</b> harus masuk foto, sisakan sedikit latar.</li>
+        <li>Cahaya merata, tanpa bayangan HP di atas bubble.</li>
+        <li>Siswa menghitamkan penuh bubble dengan pensil 2B.</li>
+      </ol>
+      <div class="sheet" aria-hidden="true"><span class="f"></span><span>B</span><span>C</span><span>D</span><span class="mute" style="border:0;width:auto;font-weight:600">&nbsp;= jawaban A</span></div>
+    </div>
+  </div>
+  <div id="scanBusy" class="card" hidden><div class="busy"><div class="spin"></div><span id="busyTxt">Membaca LJK…</span></div></div>
+  <div id="scanRes" hidden>
+    <div class="card">
+      <div class="score">
+        <div class="big" id="rNilai">–</div>
+        <div><div class="bsk" id="rBsk"></div><div class="mute" id="rMeta" style="margin-top:6px"></div></div>
+      </div>
+      <div id="rMsg"></div>
+      <canvas class="ov" id="ov"></canvas>
+      <div id="rSaved"></div>
+      <div class="row">
+        <div><label for="rMapel">Mata pelajaran</label><select id="rMapel"></select></div>
+        <div style="flex:0 1 80px"><label>Kelas</label><div id="rKelasTxt" style="font-weight:800;font-size:20px;min-height:46px;display:flex;align-items:center"></div></div>
+        <div style="flex:0 1 110px"><label for="rAbsen">No. absen</label><input id="rAbsen" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div style="margin-top:10px"><label for="rNama">Nama siswa (opsional)</label><input id="rNama" autocomplete="off"></div>
+      <div class="actions"><button class="pri" id="bNextCam">Foto berikutnya</button><button id="bSave" hidden>Simpan</button><button id="bUndo">Batalkan lembar ini</button><button id="bDone">Selesai / ganti kelas</button></div>
+    </div>
+    <div class="card">
+      <h3>Jawaban terbaca</h3>
+      <p class="mute">Ketuk nomor untuk membetulkan bacaan (A → B → C → D → kosong).</p>
+      <div class="legend"><span style="--c:var(--ok)">benar</span><span style="--c:var(--bad)">salah / ganda (*)</span><span style="--c:var(--warn)">perlu dicek</span></div>
+      <div class="grid" id="rGrid"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-kunci">
+  <div class="card">
+    <h2>Kunci jawaban per mapel</h2>
+    <p class="mute">Jumlah soal mengikuti nomor terakhir yang diisi. Nilai di rekap ikut diperbarui jika kunci diubah.</p>
+    <div class="chips" id="kChips"></div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div style="flex:3 1 220px"><label for="kPaste">Ketik / tempel kunci</label><input id="kPaste" placeholder="mis. ABCDA BDCCA … (tanda - untuk soal dilewati)" autocomplete="off" autocapitalize="characters"></div>
+      <div style="flex:1 1 120px"><button id="kApply" style="width:100%">Terapkan</button></div>
+    </div>
+    <div class="actions">
+      <label class="btn" for="kScan">Scan LJK kunci<input type="file" id="kScan" accept="image/*" hidden></label>
+      <button id="kClear">Kosongkan</button>
+    </div>
+    <div id="kMsg"></div>
+    <div class="kgrid" id="kGrid"></div>
+    <div class="actions"><button class="pri" id="kSave">Simpan kunci</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-rekap">
+  <div class="card">
+    <h2 id="rkTitle">Rekap nilai</h2>
+    <div class="row">
+      <div><label for="fKelas">Kelas</label><select id="fKelas"></select></div>
+      <div><label for="fMapel">Mata pelajaran</label><select id="fMapel"></select></div>
+    </div>
+    <div class="stats" id="rkStats"></div>
+    <div class="actions"><button class="pri" id="xOne">Unduh Excel (tampilan ini)</button><button id="xAll">Unduh semua kelas</button><button id="xCopy">Salin tabel</button></div>
+    <details style="margin-top:12px"><summary class="mute" style="cursor:pointer;min-height:32px">Cadangan data (penting: data hanya tersimpan di browser HP ini)</summary>
+      <p class="mute" style="margin-top:8px">Unduh cadangan secara berkala. File cadangan bisa dipulihkan di HP/laptop lain atau setelah riwayat browser dihapus.</p>
+      <div class="actions"><button id="bkSave">Unduh cadangan</button><label class="btn" for="bkLoad">Pulihkan dari cadangan<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
+    </details>
+    <div id="xMsg"></div>
+  </div>
+  <div class="card" style="padding:6px 12px"><div style="overflow-x:auto"><table id="rkTab"></table></div></div>
+  <div class="card">
+    <h3>Penyimpanan GitHub (repository privat)</h3>
+    <p class="mute">Hasil disimpan per kelas di repository <b>privat</b> Anda, sehingga bisa dibuka dari HP atau laptop mana pun. Data juga tetap tersimpan di HP ini, jadi koreksi bisa jalan tanpa internet.</p>
+    <div class="row">
+      <div><label for="ghRepo">Repository data (akun/nama)</label><input id="ghRepo" placeholder="mis. smpn1montong/data-ljk" autocomplete="off" autocapitalize="off"></div>
+      <div><label for="ghGuru">Nama guru (opsional)</label><input id="ghGuru" autocomplete="off"></div>
+    </div>
+    <div style="margin-top:10px"><label for="ghTok">Token akses GitHub</label><input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="actions"><button class="pri" id="ghTest">Simpan &amp; tes koneksi</button><button id="ghNow">Sinkron sekarang</button></div>
+    <div id="ghStat"></div>
+  </div>
+
+</section>
+</main>
+<datalist id="kelasList"></datalist>
+<div id="live" hidden>
+  <div class="lvwrap"><video id="vid" playsinline muted autoplay></video><canvas id="lv"></canvas><div class="lvbar" id="lvTxt">Menyalakan kamera…</div></div>
+  <div class="lvctl"><button id="lvClose">Tutup</button><button class="shot" id="lvShot" aria-label="Ambil foto sekarang"></button><span class="cnt" id="lvCnt"></span></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+// Mesin pembaca LJK SMPN 1 Montong (template LJK TA 2026/2027)
+const OMR = (() => {
+  const T = {
+    frame: [[60, 62], [1365, 62], [1365, 1886], [60, 1886]],
+    cols: [[137.8, 170.9, 204.2, 237.4], [408.2, 441.6, 474.9, 508.2], [674, 707, 740.2, 773.7], [939, 972.1, 1005.6, 1039], [1205, 1238, 1271.3, 1304.7]],
+    rows: [1350.9, 1397.9, 1445.2, 1493.2, 1540.9, 1653.2, 1700.8, 1748.9, 1796.2, 1843.1],
+    subj: [[764, 561], [764, 595.5], [764, 630], [764, 664], [764, 698], [988.5, 561], [988.5, 595.5], [988.5, 630], [988.5, 664], [988.5, 698], [1198, 561]]
+  };
+  const MAPEL = ['PABP', 'Pend. Pancasila', 'Bhs. Indonesia', 'Bhs. Inggris', 'Matematika', 'IPA', 'IPS', 'Informatika', 'PJOK', 'Prakarya', 'Bhs. Jawa'];
+  const OPT = 'ABCD';
+
+  // blok bubble: 10 blok jawaban (5 kolom x 2 grup baris) + 1 blok mapel
+  const blocks = [];
+  for (let b = 0; b < 5; b++) for (let g = 0; g < 2; g++) {
+    const items = [];
+    for (let r = g * 5; r < g * 5 + 5; r++) for (let o = 0; o < 4; o++)
+      items.push({ q: b * 10 + r, o, u: T.cols[b][o], v: T.rows[r] });
+    blocks.push({ items, ring: 13.5, outR: 19 });
+  }
+  blocks.push({ items: T.subj.map(([u, v], i) => ({ s: i, u, v })), ring: 12.5, outR: 18, subj: true });
+
+  const CIRC = [], OUTV = [];
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; CIRC.push([Math.cos(a), Math.sin(a)]); }
+  for (let i = 0; i < 9; i++) { const a = Math.PI / 3 + i * Math.PI / 24; OUTV.push([Math.cos(a), Math.sin(a)], [Math.cos(a), -Math.sin(a)]); }
+  const DISC = [];
+  for (let y = -10; y <= 10; y += 1.5) for (let x = -10; x <= 10; x += 1.5) if (x * x + y * y <= 100) DISC.push([x, y]);
+
+  function solveH(src, dst) {
+    const A = [], bv = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = src[i], [x, y] = dst[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); bv.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); bv.push(y);
+    }
+    const n = 8;
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      [A[c], A[p]] = [A[p], A[c]];[bv[c], bv[p]] = [bv[p], bv[c]];
+      for (let r = 0; r < n; r++) if (r !== c) {
+        const f = A[r][c] / A[c][c];
+        for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+        bv[r] -= f * bv[c];
+      }
+    }
+    const h = bv.map((v, i) => v / A[i][i]);
+    return (u, v) => { const w = h[6] * u + h[7] * v + 1; return [(h[0] * u + h[1] * v + h[2]) / w, (h[3] * u + h[4] * v + h[5]) / w]; };
+  }
+
+  function findFrame(img) {
+    const { w, h, d } = img, W1 = w + 1;
+    const I = new Float64Array(W1 * (h + 1));
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += d[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + s; } }
+    const R = Math.max(8, Math.round(Math.min(w, h) / 40));
+    const m = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1);
+        const mean = (I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0]) / ((y1 - y0) * (x1 - x0));
+        if (d[y * w + x] < mean * 0.8) m[y * w + x] = 1;
+      }
+    }
+    const lab = new Int32Array(w * h), st = new Int32Array(w * h);
+    const cands = []; let id = 0;
+    for (let s0 = 0; s0 < w * h; s0++) {
+      if (!m[s0] || lab[s0]) continue;
+      id++; let sp = 0; st[sp++] = s0; lab[s0] = id;
+      let mnx = w, mxx = 0, mny = h, mxy = 0, n = 0;
+      let e = [[1e9, 0], [-1e9, 0], [-1e9, 0], [1e9, 0]];
+      while (sp) {
+        const p = st[--sp], x = p % w, y = (p - x) / w; n++;
+        if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y;
+        const a = x + y, b = x - y;
+        if (a < e[0][0]) e[0] = [a, p]; if (b > e[1][0]) e[1] = [b, p]; if (a > e[2][0]) e[2] = [a, p]; if (b < e[3][0]) e[3] = [b, p];
+        if (x > 0 && m[p - 1] && !lab[p - 1]) { lab[p - 1] = id; st[sp++] = p - 1; }
+        if (x < w - 1 && m[p + 1] && !lab[p + 1]) { lab[p + 1] = id; st[sp++] = p + 1; }
+        if (y > 0 && m[p - w] && !lab[p - w]) { lab[p - w] = id; st[sp++] = p - w; }
+        if (y < h - 1 && m[p + w] && !lab[p + w]) { lab[p + w] = id; st[sp++] = p + w; }
+      }
+      const area = (mxx - mnx) * (mxy - mny);
+      if (area < 0.12 * w * h) continue;
+      if (n / area > 0.6) continue;
+      cands.push({ area, pts: e.map(([, p]) => [p % w, (p - p % w) / w]) });
+    }
+    return cands.sort((a, b) => b.area - a.area).slice(0, 6).map(c => c.pts);
+  }
+
+  function sampler(img) {
+    const { w, h, d } = img;
+    return (x, y) => {
+      if (x < 0) x = 0; if (y < 0) y = 0; if (x > w - 1.001) x = w - 1.001; if (y > h - 1.001) y = h - 1.001;
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0;
+      return (d[i] * (1 - fx) + d[i + 1] * fx) * (1 - fy) + (d[i + w] * (1 - fx) + d[i + w + 1] * fx) * fy;
+    };
+  }
+
+  function ringScore(S, H, items, du, dv, rr, ro) {
+    let s = 0;
+    for (const it of items) {
+      let a = 0, b = 0;
+      for (const [c, si] of CIRC) { const p = H(it.u + du + c * rr, it.v + dv + si * rr); a += 255 - S(p[0], p[1]); }
+      for (const [c, si] of OUTV) { const p = H(it.u + du + c * ro, it.v + dv + si * ro); b += 255 - S(p[0], p[1]); }
+      s += a / CIRC.length - b / OUTV.length;
+    }
+    return s / items.length;
+  }
+
+  function pct(a, p) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; }
+
+  function locate(img) {
+    const frames = findFrame(img);
+    if (!frames.length) return { fail: 'frame' };
+    const S = sampler(img);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let H = null, bestQ = -1e9, corners = null;
+    const probe = blocks.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
+    for (const [P0, P1, P2, P3] of frames) {
+      const land = dist(P0, P1) + dist(P2, P3) > dist(P0, P3) + dist(P1, P2);
+      const cands = land ? [[P1, P2, P3, P0], [P3, P0, P1, P2]] : [[P0, P1, P2, P3], [P2, P3, P0, P1]];
+      for (const c of cands) {
+        const h = solveH(T.frame, c);
+        let q = -1e9;
+        for (let du = -12; du <= 12; du += 6) for (let dv = -12; dv <= 12; dv += 6) q = Math.max(q, ringScore(S, h, probe, du, dv, 13.5, 19));
+        if (q > bestQ) { bestQ = q; H = h; corners = c; }
+      }
+    }
+    if (bestQ < 8) return { fail: 'bubble', q: bestQ };
+    return { H, corners, q: bestQ, S };
+  }
+
+  function read(img) {
+    const L = locate(img);
+    if (L.fail === 'frame') return { ok: false, error: 'Bingkai hitam LJK tidak ditemukan. Pastikan seluruh lembar (keempat sudut bingkai) masuk foto, dengan sedikit latar di sekelilingnya.' };
+    if (L.fail) return { ok: false, error: 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
+    const { H, corners, S } = L;
+    // hitam acuan: garis bingkai
+    const blk = [];
+    for (let t = 0.05; t < 0.95; t += 0.02) {
+      for (const [u, v] of [[63, 62 + t * 1824], [1361.5, 62 + t * 1824], [60 + t * 1305, 65], [60 + t * 1305, 1883]]) { const p = H(u, v); blk.push(S(p[0], p[1])); }
+    }
+    const K = pct(blk, 0.3);
+    const bubbles = [], subj = [];
+    let qual = 0;
+    const offs = blocks.map(B => {
+      let best = { s: -1e9, du: 0, dv: 0 };
+      for (let du = -12; du <= 12; du += 2) for (let dv = -12; dv <= 12; dv += 2) {
+        const s = ringScore(S, H, B.items, du, dv, B.ring, B.outR); if (s > best.s) best = { s, du, dv };
+      }
+      const c0 = best;
+      for (let du = c0.du - 1.5; du <= c0.du + 1.5; du += 0.5) for (let dv = c0.dv - 1.5; dv <= c0.dv + 1.5; dv += 0.5) {
+        const s = ringScore(S, H, B.items, du, dv, B.ring, B.outR); if (s > best.s) best = { s, du, dv };
+      }
+      const cu = B.items.reduce((a, b) => a + b.u, 0) / B.items.length, cv = B.items.reduce((a, b) => a + b.v, 0) / B.items.length;
+      return { ...best, cu, cv };
+    });
+    // offset antar-blok harus berubah halus: perbaiki blok yang menyimpang
+    const fit = (use) => {
+      const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bu = [0, 0, 0], bv2 = [0, 0, 0];
+      for (const o of use) { const x = [1, (o.cu - 700) / 600, (o.cv - 1300) / 600]; for (let i = 0; i < 3; i++) { bu[i] += x[i] * o.du; bv2[i] += x[i] * o.dv; for (let j = 0; j < 3; j++) A[i][j] += x[i] * x[j]; } }
+      const sol = (b) => { const M = A.map((r, i) => [...r, b[i]]); for (let c = 0; c < 3; c++) { let p = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;[M[c], M[p]] = [M[p], M[c]]; if (Math.abs(M[c][c]) < 1e-9) return [0, 0, 0]; for (let r = 0; r < 3; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k]; } } return M.map((r, i) => r[3] / r[i]); };
+      const cu = sol(bu), cv = sol(bv2);
+      return (o) => { const x = [1, (o.cu - 700) / 600, (o.cv - 1300) / 600]; return [x.reduce((a, v, i) => a + v * cu[i], 0), x.reduce((a, v, i) => a + v * cv[i], 0)]; };
+    };
+    let f1 = fit(offs);
+    let inl = offs.filter(o => { const [a, b] = f1(o); return Math.hypot(o.du - a, o.dv - b) < 4; });
+    if (inl.length >= 5) {
+      const f2 = fit(inl);
+      for (const o of offs) { const [a, b] = f2(o); if (Math.hypot(o.du - a, o.dv - b) >= 4) { o.du = a; o.dv = b; o.fixed = true; } }
+    }
+    blocks.forEach((B, bi) => {
+      const best = offs[bi];
+      if (!B.subj) qual += best.s / 10;
+      // putih acuan blok: celah antar baris/kolom
+      const wh = [];
+      for (const it of B.items) for (const [c, si] of OUTV) { const p = H(it.u + best.du + c * B.outR, it.v + best.dv + si * B.outR); wh.push(S(p[0], p[1])); }
+      const Wt = pct(wh, 0.85);
+      for (const it of B.items) {
+        let g = 0;
+        for (const [x, y] of DISC) { const p = H(it.u + best.du + x, it.v + best.dv + y); g += S(p[0], p[1]); }
+        g /= DISC.length;
+        const dk = Math.max(0, Math.min(1, (Wt - g) / Math.max(30, Wt - K)));
+        const c = H(it.u + best.du, it.v + best.dv), e = H(it.u + best.du + 14, it.v + best.dv);
+        const rec = { ...it, d: dk, x: c[0], y: c[1], r: Math.hypot(e[0] - c[0], e[1] - c[1]) };
+        (B.subj ? subj : bubbles).push(rec);
+      }
+    });
+    // keputusan
+    const base = pct(bubbles.map(b => b.d), 0.5);
+    const per = Array.from({ length: 50 }, (_, q) => bubbles.filter(b => b.q === q).sort((a, b) => a.o - b.o));
+    const maxes = per.map(p => Math.max(...p.map(b => b.d)));
+    const fillRef = pct(maxes, 0.85);
+    const Th = base + Math.max(0.12, 0.5 * (fillRef - base));
+    const answers = [], unsure = [];
+    per.forEach((p, q) => {
+      const s = [...p].sort((a, b) => b.d - a.d);
+      const on = s.filter(b => b.d > Th);
+      let a = '';
+      if (on.length === 1) a = OPT[on[0].o];
+      else if (on.length > 1) a = (s[0].d - s[1].d >= 0.3) ? OPT[s[0].o] : '*';
+      else if (s[0].d - s[1].d > 0.13 && s[0].d > base + 0.12) { a = OPT[s[0].o]; unsure.push(q); }
+      answers.push(a);
+      if (Math.abs(s[0].d - Th) < 0.08 || (on.length > 1 && a !== '*')) unsure.push(q);
+    });
+    const sb = pct(subj.map(b => b.d), 0.5), ss = [...subj].sort((a, b) => b.d - a.d);
+    const sT = sb + Math.max(0.12, 0.5 * (fillRef - base));
+    let mapel = -1;
+    if (ss[0].d > sT && !(ss[1].d > sT && ss[0].d - ss[1].d < 0.3)) mapel = ss[0].s;
+    return { ok: true, answers, unsure, mapel, quality: qual, corners, bubbles, subj, thr: Th, base, fillRef };
+  }
+
+  function grade(answers, key) {
+    let benar = 0, salah = 0, kosong = 0;
+    const n = key.length;
+    for (let i = 0; i < n; i++) {
+      const a = answers[i] || '', k = key[i];
+      if (!k || k === '-') continue;
+      if (a === k) benar++; else if (a === '') kosong++; else salah++;
+    }
+    const total = [...key].filter(k => k && k !== '-').length;
+    return { benar, salah, kosong, total, nilai: total ? Math.round(benar / total * 10000) / 100 : 0 };
+  }
+
+  return { read, locate, grade, MAPEL, OPT };
+})();
+
+
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const M = OMR.MAPEL;
+const S = { keys: {}, results: {}, mode: 'local', col: null, kMapel: 0, kDraft: null, queue: [], cur: null, lastAbsen: 0 };
+const LS = 'ljk-montong-v1';
+let toastT;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+
+// ---------- penyimpanan ----------
+function saveLocal() { lsSet(LS, { keys: S.keys, results: S.results }); }
+async function putKeys() {
+  if (S.mode === 'db') await S.col.doc('kunci').set({ keys: S.keys }); else saveLocal();
+}
+async function putResult(id, rec) {
+  S.results[id] = rec;
+  if (S.mode === 'db') await S.col.doc(id).set(rec); else saveLocal();
+  markPend(id);
+  renderRekap();
+}
+async function delResult(id) {
+  delete S.results[id];
+  if (S.mode === 'db') await S.col.doc(id).delete(); else saveLocal();
+  markDel(id);
+  renderRekap();
+}
+function initLocal() { const d = lsGet(LS, {}); S.keys = d.keys || {}; S.results = d.results || {}; $('#storeNote').textContent = 'Data tersimpan di browser HP ini'; renderAll(); }
+// ---------- penilaian ----------
+function keyOf(m) { return (S.keys[m] || '').padEnd(50, '-'); }
+function nSoal(m) { return [...(S.keys[m] || '')].filter(c => 'ABCD'.includes(c)).length; }
+function score(ans, m) {
+  const k = keyOf(m); let b = 0, s = 0, ko = 0, n = 0;
+  for (let i = 0; i < 50; i++) { if (!'ABCD'.includes(k[i])) continue; n++; const a = ans[i]; if (a === k[i]) b++; else if (a === '_' || !a) ko++; else s++; }
+  return { b, s, k: ko, n, nilai: n ? Math.round(b / n * 1000) / 10 : null };
+}
+const fmt = v => v == null ? '–' : String(v).replace('.', ',');
+
+// ---------- gambar ----------
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Gagal memuat ' + src)); document.head.appendChild(s); }); }
+function toCanvas(src, w, h) {
+  const f = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * f); c.height = Math.round(h * f);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c;
+}
+async function fileToCanvases(file) {
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    await loadScript(base + 'pdf.worker.min.js'); await loadScript(base + 'pdf.min.js');
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+    const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const pg = await pdf.getPage(p), v0 = pg.getViewport({ scale: 1 }), sc = 1700 / Math.max(v0.width, v0.height), vp = pg.getViewport({ scale: sc });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      out.push({ canvas: toCanvas(c, c.width, c.height), name: `${file.name} hlm ${p}` });
+    }
+    return out;
+  }
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch {
+    bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('Format gambar tidak dikenali')); im.src = URL.createObjectURL(file); });
+  }
+  return [{ canvas: toCanvas(bmp, bmp.width, bmp.height), name: file.name }];
+}
+function grayOf(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, g = new Uint8Array(c.width * c.height);
+  for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
+  return { w: c.width, h: c.height, d: g };
+}
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+
+// ---------- alur scan ----------
+async function enqueue(files) {
+  if (!files.length) return;
+  if (!$('#kelasNow').value) { $('#homeMsg').innerHTML = '<div class="msg bad">Pilih kelas dulu.</div>'; return; }
+  $('#homeMsg').innerHTML = '';
+  showScan('busy', 'Menyiapkan gambar…');
+  const items = [];
+  for (const f of files) {
+    try { items.push(...await fileToCanvases(f)); }
+    catch (e) { items.push({ error: `${f.name}: ${e.message}. Simpan hasil scan sebagai JPG/PNG lalu coba lagi.` }); }
+  }
+  S.queue.push(...items);
+  nextItem();
+}
+function showScan(w, t) {
+  $('#scanHome').hidden = w !== 'home'; $('#scanBusy').hidden = w !== 'busy'; $('#scanRes').hidden = w !== 'res';
+  if (t) $('#busyTxt').textContent = t;
+}
+function resId(kelas, m, absen) { return `r-${kelas.replace(/[^A-Za-z0-9]/g, '_').toUpperCase()}-${m}-${absen}`; }
+function autoName() {
+  const k = S.cur ? S.cur.kelas : '', a = $('#rAbsen').value.trim();
+  if (!k || !a || $('#rNama').value) return;
+  const hit = Object.values(S.results).find(x => x.kelas.toUpperCase() === k && String(x.absen) === a && x.nama);
+  if (hit) $('#rNama').value = hit.nama;
+}
+function renderRes() {
+  const c = S.cur; if (!c) return;
+  const m = +$('#rMapel').value, has = m >= 0 && nSoal(m) > 0, sc = has ? score(c.ans, m) : null, k = keyOf(m);
+  $('#rNilai').textContent = sc ? fmt(sc.nilai) : '–';
+  const dbl = c.ans.filter(a => a === '*').length;
+  $('#rBsk').innerHTML = sc ? `<span class="pill ok">Benar ${sc.b}</span><span class="pill bad">Salah ${sc.s}</span><span class="pill">Kosong ${sc.k}</span>` : '';
+  $('#rMeta').textContent = `${c.name}${sc ? ` · ${sc.n} soal` : ''}`;
+  const msgs = [];
+  if (m < 0) msgs.push(['bad', 'Bubble mata pelajaran tidak terbaca. Pilih mapel di bawah.']);
+  else if (c.mapelGuess) msgs.push(['warn', `Bubble mapel kosong — memakai mapel terakhir (${M[m]}). Pastikan sudah benar.`]);
+  if (m >= 0 && !has) msgs.push(['warn', `Kunci jawaban ${M[m]} belum diisi. Hasil tetap bisa disimpan; nilai muncul setelah kunci diisi.`]);
+  if (dbl) msgs.push(['bad', `${dbl} soal dijawab ganda (*), dihitung salah.`]);
+  if (c.unsure.size) msgs.push(['warn', `${c.unsure.size} soal ditandai kuning: bacaan kurang yakin, mohon dicek.`]);
+  $('#rMsg').innerHTML = msgs.map(([t, x]) => `<div class="msg ${t}">${esc(x)}</div>`).join('');
+  $('#rGrid').innerHTML = c.ans.map((a, q) => {
+    const kk = k[q], inKey = has && 'ABCD'.includes(kk);
+    let cl = 'q'; if (has && !inKey) cl += ' ign'; else if (inKey && a === kk) cl += ' ok'; else if (inKey && a !== '_') cl += ' bad';
+    if (c.unsure.has(q)) cl += ' uns';
+    return `<button class="${cl}" data-q="${q}" aria-label="Soal ${q + 1}"><b>${q + 1}</b>${a === '_' ? '–' : a}${inKey && a !== kk ? `<i>${kk}</i>` : ''}</button>`;
+  }).join('');
+  drawOv(m, has);
+}
+function drawOv(m, has) {
+  const c = S.cur, r = c.r, all = [...r.bubbles, ...r.subj], rr = r.bubbles[0].r;
+  let x0 = Math.min(...all.map(b => b.x)), x1 = Math.max(...all.map(b => b.x)), y0 = Math.min(...all.map(b => b.y)), y1 = Math.max(...all.map(b => b.y));
+  const pad = rr * 3; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.canvas.width, x1 + pad); y1 = Math.min(c.canvas.height, y1 + pad);
+  const cv = $('#ov'); cv.width = x1 - x0; cv.height = y1 - y0;
+  const g = cv.getContext('2d'); g.drawImage(c.canvas, x0, y0, cv.width, cv.height, 0, 0, cv.width, cv.height);
+  const k = keyOf(m), lw = Math.max(2, rr * 0.22);
+  const ring = (b, col, dash) => { g.beginPath(); g.setLineDash(dash ? [lw * 1.5, lw * 1.2] : []); g.lineWidth = lw; g.strokeStyle = col; g.arc(b.x - x0, b.y - y0, b.r * 1.12, 0, 7); g.stroke(); };
+  for (const b of r.bubbles) {
+    const a = c.ans[b.q], o = 'ABCD'[b.o], kk = k[b.q], inKey = has && 'ABCD'.includes(kk);
+    if (c.unsure.has(b.q) && b.o === 0) { g.beginPath(); g.setLineDash([]); g.lineWidth = lw; g.strokeStyle = '#f0a500'; g.strokeRect(b.x - x0 - b.r * 1.6, b.y - y0 - b.r * 1.5, (r.bubbles.find(z => z.q === b.q && z.o === 3).x - b.x) + b.r * 3.2, b.r * 3); }
+    if (a === o || (a === '*' && b.d > r.thr)) ring(b, !inKey ? '#1747c8' : a === kk ? '#13a050' : '#e0362c');
+    else if (inKey && kk === o && a !== kk) ring(b, '#13a050', true);
+  }
+  if (m >= 0) { const b = r.subj[m]; ring(b, '#1747c8'); }
+}
+const KELAS = ['7', '8', '9'].flatMap(t => 'ABCDEF'.split('').map(h => t + h));
+function nextAbsen(kelas, m) { let mx = 0; for (const r of Object.values(S.results)) if (r.kelas === kelas && r.mapel === m && r.absen > mx) mx = r.absen; return mx + 1; }
+async function nextItem() {
+  stopBack();
+  const it = S.queue.shift();
+  if (!it) { S.cur = null; showScan('home'); return; }
+  if (it.error) { S.cur = null; showScan('home'); $('#homeMsg').innerHTML = `<div class="msg bad">${esc(it.error)}</div>`; if (S.queue.length) setTimeout(nextItem, 1500); return; }
+  showScan('busy', `Membaca ${it.name}${S.queue.length ? ` (sisa ${S.queue.length})` : ''}…`);
+  await nextFrame();
+  const r = OMR.read(grayOf(it.canvas));
+  if (!r.ok && it.live) { S.cur = null; showScan('home'); L.armed = true; L.note = { text: 'Belum terbaca: ' + r.error, until: performance.now() + 3500 }; openLive(); return; }
+  if (!r.ok) {
+    S.cur = null; showScan('home');
+    $('#homeMsg').innerHTML = `<div class="msg bad"><b>${esc(it.name)}</b> — ${esc(r.error)}</div>`;
+    if (S.queue.length) $('#homeMsg').innerHTML += `<div class="actions"><button class="pri" id="bNext">Lanjut ke lembar berikutnya (${S.queue.length})</button></div>`;
+    return;
+  }
+  if (it.live) { L.lastAns = r.answers; L.lastMapel = r.mapel; L.same = false; }
+  const kelas = $('#kelasNow').value;
+  let m = r.mapel, guess = false; const prevM = lsGet('ljk-last-mapel', -1);
+  if (m < 0 && prevM >= 0) { m = prevM; guess = true; }
+  const ov = parseInt($('#absenNext').value, 10); $('#absenNext').value = '';
+  const absen = ov > 0 ? ov : m >= 0 ? nextAbsen(kelas, m) : 1;
+  S.cur = { ...it, live: !!it.live, r, ans: r.answers.map(a => a || '_'), unsure: new Set(r.unsure), mapel: m, mapelGuess: guess, kelas, absen, savedId: null };
+  $('#rMapel').value = m; $('#rAbsen').value = absen; $('#rNama').value = ''; $('#rKelasTxt').textContent = kelas; $('#rSaved').innerHTML = '';
+  autoName(); nextLabel();
+  showScan('res'); renderRes(); window.scrollTo(0, 0);
+  const ok = await persist(false);
+  if (ok && S.queue.length) { setTimeout(nextItem, 400); return; }
+  if (ok && it.live && !guess) startBack();
+}
+function nextLabel() {
+  const c = S.cur; $('#bNextCam').textContent = c && c.live ? 'Lanjut kamera' : S.queue.length ? `Lembar berikutnya (${S.queue.length})` : 'Foto berikutnya';
+}
+async function persist(force) {
+  const c = S.cur; if (!c) return false;
+  const m = +$('#rMapel').value, absen = parseInt($('#rAbsen').value, 10), nama = $('#rNama').value.trim();
+  const say = h => { $('#rSaved').innerHTML = h; };
+  const need = (h, btn) => { say(h); $('#bSave').hidden = false; $('#bSave').textContent = btn; return false; };
+  if (m < 0) return need('<div class="msg bad">Bubble mapel tidak terbaca. Pilih mata pelajaran — hasil langsung tersimpan.</div>', 'Simpan');
+  if (!(absen > 0 && absen < 1000)) return need('<div class="msg bad">Isi no. absen (angka).</div>', 'Simpan');
+  const id = resId(c.kelas, m, absen);
+  if (id !== c.savedId && S.results[id] && !force) return need(`<div class="msg warn">Absen ${absen} kelas ${esc(c.kelas)} untuk ${esc(M[m])} sudah ada. Ubah no. absen, atau tekan “Timpa hasil lama”.</div>`, 'Timpa hasil lama');
+  try {
+    if (c.savedId && c.savedId !== id) await delResult(c.savedId);
+    await putResult(id, { kelas: c.kelas, absen, nama, mapel: m, ans: c.ans.join(''), t: Date.now() });
+    c.savedId = id; c.mapel = m; c.absen = absen; lsSet('ljk-last-mapel', m);
+    const sc = score(c.ans.join(''), m);
+    say(`<div class="msg ok">✓ Tersimpan otomatis — ${esc(c.kelas)} · absen ${absen} · ${esc(M[m])}${sc.n ? ` · nilai ${fmt(sc.nilai)}` : ''}</div>`);
+    $('#bSave').hidden = true;
+    return true;
+  } catch (e) { return need(`<div class="msg bad">Gagal menyimpan (${esc(e.code || e.message)}).</div>`, 'Coba simpan lagi'); }
+}
+let backT = null, persistT = null;
+function startBack() {
+  let n = 4;
+  const step = () => {
+    if (!S.cur || !S.cur.live) return;
+    if (n === 0) { backT = null; S.cur = null; showScan('home'); L.armed = false; openLive(); return; }
+    $('#bNextCam').textContent = `Lanjut kamera (${n})`; n--; backT = setTimeout(step, 1000);
+  };
+  step();
+}
+function stopBack() { if (backT) { clearTimeout(backT); backT = null; nextLabel(); } }
+function goNext() {
+  const c = S.cur;
+  if (c && !c.savedId) { $('#rSaved').insertAdjacentHTML('afterbegin', '<div class="msg bad">Lembar ini belum tersimpan. Lengkapi dulu, atau tekan “Batalkan lembar ini”.</div>'); window.scrollTo(0, 0); return; }
+  stopBack();
+  if (S.queue.length) { nextItem(); return; }
+  S.cur = null; showScan('home');
+  if (c && c.live) { L.armed = false; openLive(); } else $('#fCam').click();
+}
+// ---------- kunci ----------
+function renderKunci() {
+  $('#kChips').innerHTML = M.map((n, i) => `<button class="chip${i === S.kMapel ? ' on' : ''}" data-m="${i}">${esc(n)} <em>${nSoal(i) || '–'}</em></button>`).join('');
+  if (!S.kDraft) S.kDraft = keyOf(S.kMapel).split('');
+  const d = S.kDraft;
+  $('#kGrid').innerHTML = d.map((v, q) => `<div class="krow"><span>${q + 1}</span>${'ABCD'.split('').map(o => `<button class="${v === o ? 'on' : ''}" data-q="${q}" data-o="${o}" aria-label="Soal ${q + 1} ${o}">${o}</button>`).join('')}</div>`).join('');
+  const n = d.filter(c => 'ABCD'.includes(c)).length, saved = d.join('').replace(/-+$/, '') === (S.keys[S.kMapel] || '').replace(/-+$/, '');
+  $('#kSave').textContent = saved ? `Tersimpan · ${n} soal` : `Simpan kunci ${M[S.kMapel]} (${n} soal)`;
+  $('#kSave').disabled = saved;
+}
+function setKMapel(m) { S.kMapel = m; S.kDraft = null; $('#kMsg').innerHTML = ''; renderKunci(); }
+
+// ---------- rekap ----------
+function rowsFor(kelas, m) {
+  return Object.entries(S.results).filter(([, r]) => (kelas === '*' || r.kelas === kelas) && (m === '*' || r.mapel === +m))
+    .map(([id, r]) => ({ id, ...r, ...score(r.ans, r.mapel) }))
+    .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.mapel - b.mapel || a.absen - b.absen);
+}
+function kelasAll() { return [...new Set(Object.values(S.results).map(r => r.kelas))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })); }
+function renderRekap() {
+  const ks = kelasAll(), fk = $('#fKelas'), fm = $('#fMapel'), vk = fk.value || lsGet('ljk-fk', '*'), vm = fm.value || lsGet('ljk-fm', '*');
+  fk.innerHTML = `<option value="*">Semua kelas</option>` + ks.map(k => `<option>${esc(k)}</option>`).join('');
+  fm.innerHTML = `<option value="*">Semua mapel</option>` + M.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  fk.value = ks.includes(vk) ? vk : '*'; fm.value = vm;
+  if (fm.value === '') fm.value = '*';
+  $('#kelasList').innerHTML = ks.map(k => `<option value="${esc(k)}">`).join('');
+  const rows = rowsFor(fk.value, fm.value), vals = rows.map(r => r.nilai).filter(v => v != null);
+  const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 : null;
+  $('#rkTitle').textContent = `Rekap ${fk.value === '*' ? 'semua kelas' : 'kelas ' + fk.value} · ${fm.value === '*' ? 'semua mapel' : M[+fm.value]}`;
+  $('#rkStats').innerHTML = [['Lembar', rows.length], ['Rata-rata', fmt(avg)], ['Tertinggi', fmt(vals.length ? Math.max(...vals) : null)], ['Terendah', fmt(vals.length ? Math.min(...vals) : null)]].map(([a, b]) => `<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
+  $('#rkTab').innerHTML = rows.length ? `<thead><tr><th class="n">Absen</th><th>Nama</th>${fk.value === '*' ? '<th>Kelas</th>' : ''}${fm.value === '*' ? '<th>Mapel</th>' : ''}<th class="n hide-s">B/S/K</th><th class="n">Nilai</th><th></th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="n">${r.absen}</td><td>${esc(r.nama) || '<span class="mute">–</span>'}</td>${fk.value === '*' ? `<td>${esc(r.kelas)}</td>` : ''}${fm.value === '*' ? `<td>${esc(M[r.mapel])}</td>` : ''}<td class="n hide-s">${r.n ? `${r.b}/${r.s}/${r.k}` : '–'}</td><td class="n"><b>${fmt(r.nilai)}</b></td><td class="n del"><button data-del="${esc(r.id)}" aria-label="Hapus">✕</button></td></tr>`).join('') + '</tbody>'
+    : `<tbody><tr><td class="mute" style="padding:18px 6px">Belum ada hasil untuk pilihan ini. Hasil scan yang disimpan akan muncul di sini.</td></tr></tbody>`;
+  $('#xOne').disabled = $('#xCopy').disabled = !rows.length; $('#xAll').disabled = !Object.keys(S.results).length;
+}
+function sheetName(s, used) { let n = s.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28), b = n, i = 2; while (used.has(n)) n = b.slice(0, 26) + ' ' + i++; used.add(n); return n; }
+function buildBook(kelas, mapel) {
+  const XL = window.XLSX, wb = XL.utils.book_new(), used = new Set();
+  const groups = {};
+  for (const r of rowsFor(kelas, mapel)) (groups[r.kelas + '\u0000' + r.mapel] ||= []).push(r);
+  const ringkas = [['Kelas', 'Mata pelajaran', 'Jumlah siswa', 'Rata-rata', 'Tertinggi', 'Terendah']];
+  for (const [g, rows] of Object.entries(groups)) {
+    const [kl, mm] = g.split('\u0000'), m = +mm, k = keyOf(m), idx = [...k].map((c, i) => 'ABCD'.includes(c) ? i : -1).filter(i => i >= 0);
+    const vals = rows.map(r => r.nilai).filter(v => v != null);
+    const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) / 100 : '';
+    ringkas.push([kl, M[m], rows.length, avg, vals.length ? Math.max(...vals) : '', vals.length ? Math.min(...vals) : '']);
+    const aoa = [['Rekap Nilai ASAS 2026/2027 — UPT SMP Negeri 1 Montong'], ['Kelas', kl, '', 'Mata pelajaran', M[m], '', 'Jumlah soal', idx.length], [],
+      ['No', 'No. Absen', 'Nama', 'Benar', 'Salah', 'Kosong', 'Nilai', ...idx.map(i => i + 1)],
+      ['', '', 'KUNCI', '', '', '', '', ...idx.map(i => k[i])]];
+    rows.forEach((r, n) => aoa.push([n + 1, r.absen, r.nama, r.b, r.s, r.k, r.nilai ?? '', ...idx.map(i => { const a = r.ans[i]; return a === '_' ? '' : a === k[i] ? a : a.toLowerCase(); })]));
+    aoa.push([], ['', '', 'Rata-rata', '', '', '', avg], ['', '', 'Huruf kecil = jawaban salah, * = jawaban ganda, kosong = tidak dijawab']);
+    const ws = XL.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 4 }, { wch: 9 }, { wch: 26 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, ...idx.map(() => ({ wch: 3.5 }))];
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }];
+    XL.utils.book_append_sheet(wb, ws, sheetName(`${kl} ${M[m]}`, used));
+    if (!idx.length) continue;
+    const an = [['Analisis butir soal — ' + kl + ' ' + M[m]], [], ['Soal', 'Kunci', 'Benar', '% Benar', 'Tingkat kesukaran', 'Pilih A', 'Pilih B', 'Pilih C', 'Pilih D', 'Kosong/ganda']];
+    for (const i of idx) {
+      const cnt = { A: 0, B: 0, C: 0, D: 0, x: 0 }; rows.forEach(r => { const a = r.ans[i]; if (cnt[a] != null && a !== 'x') cnt[a]++; else cnt.x++; });
+      const p = rows.length ? cnt[k[i]] / rows.length : 0;
+      an.push([i + 1, k[i], cnt[k[i]], Math.round(p * 1000) / 10, p > 0.7 ? 'Mudah' : p >= 0.3 ? 'Sedang' : 'Sukar', cnt.A, cnt.B, cnt.C, cnt.D, cnt.x]);
+    }
+    const wa = XL.utils.aoa_to_sheet(an); wa['!cols'] = [{ wch: 6 }, { wch: 6 }, { wch: 7 }, { wch: 8 }, { wch: 17 }, ...Array(5).fill({ wch: 8 })];
+    XL.utils.book_append_sheet(wb, wa, sheetName(`Analisis ${kl} ${M[m]}`, used));
+  }
+  const wr = XL.utils.aoa_to_sheet(ringkas); wr['!cols'] = [{ wch: 8 }, { wch: 18 }, { wch: 13 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+  XL.utils.book_append_sheet(wb, wr, 'Ringkasan');
+  wb.SheetNames.unshift(wb.SheetNames.pop());
+  return wb;
+}
+async function exportXlsx(all) {
+  const kelas = all ? '*' : $('#fKelas').value, mapel = all ? '*' : $('#fMapel').value, msg = $('#xMsg');
+  msg.innerHTML = '<div class="msg">Menyiapkan file Excel…</div>';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const buf = window.XLSX.write(buildBook(kelas, mapel), { type: 'array', bookType: 'xlsx' });
+    const nm = `Rekap ASAS ${kelas === '*' ? 'semua kelas' : kelas}${mapel === '*' ? '' : ' ' + M[+mapel]}.xlsx`.replace(/[\\\/:*?"<>|.]+(?=.*\.xlsx$)/g, ' ');
+    saveBlob(nm, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    msg.innerHTML = '<div class="msg ok">File Excel disimpan.</div>';
+  } catch (e) {
+    msg.innerHTML = `<div class="msg bad">Gagal membuat Excel (${esc(e.message)}). Pastikan HP terhubung internet.</div>`;
+  }
+}
+function saveBlob(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+}
+async function copyTable() {
+  const rows = rowsFor($('#fKelas').value, $('#fMapel').value);
+  const t = [['Kelas', 'Mapel', 'No. Absen', 'Nama', 'Benar', 'Salah', 'Kosong', 'Nilai'].join('\t'), ...rows.map(r => [r.kelas, M[r.mapel], r.absen, r.nama, r.b, r.s, r.k, fmt(r.nilai)].join('\t'))].join('\n');
+  try { await navigator.clipboard.writeText(t); $('#xMsg').innerHTML = '<div class="msg ok">Tabel tersalin. Tempel di Excel / Google Sheets.</div>'; }
+  catch { $('#xMsg').innerHTML = '<div class="msg bad">Browser menolak menyalin.</div>'; }
+}
+
+// ---------- penyimpanan GitHub ----------
+const GH = Object.assign({ repo: '', token: '', guru: '', sha: {} }, lsGet('ljk-gh', {}));
+const DEL = lsGet('ljk-del', {}), KEYT = lsGet('ljk-keyt', {});
+const dirty = new Set(lsGet('ljk-dirty', []));
+let ghBusy = false, ghT, ghErr = '';
+const clsOf = id => id.split('-')[1];
+function ghSave() { lsSet('ljk-gh', GH); lsSet('ljk-del', DEL); lsSet('ljk-keyt', KEYT); lsSet('ljk-dirty', [...dirty]); }
+function markPend(id) { dirty.add(clsOf(id)); ghSave(); ghSoon(); }
+function markDel(id) { DEL[id] = Date.now(); dirty.add(clsOf(id)); ghSave(); ghSoon(); }
+function onKeysSaved(m) { KEYT[m] = Date.now(); dirty.add('kunci'); ghSave(); ghSoon(); }
+function ghSoon() { clearTimeout(ghT); ghT = setTimeout(ghSync, 500); }
+const b64e = s => { const u = new TextEncoder().encode(s); let b = ''; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(b); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+async function gh(path, opt = {}) {
+  const r = await fetch(`https://api.github.com/repos/${GH.repo}${path}`, {
+    cache: 'no-store', ...opt,
+    headers: { Authorization: 'Bearer ' + GH.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  return r;
+}
+async function ghFail(r, what) {
+  let m = ''; try { m = (await r.json()).message || ''; } catch { }
+  if (r.status === 401) return new Error('token salah atau kedaluwarsa');
+  if (r.status === 403) return new Error('token tidak punya izin "Contents: Read and write" untuk repository ini');
+  if (r.status === 404) return new Error('repository tidak ditemukan, atau token tidak diberi akses ke repository ini');
+  return new Error(`${what}: ${r.status} ${m}`);
+}
+async function ghGet(name) {
+  const r = await gh(`/contents/data/${name}.json`);
+  if (r.status === 404) return { obj: null, sha: null };
+  if (!r.ok) throw await ghFail(r, 'membaca ' + name);
+  const j = await r.json(); return { obj: JSON.parse(b64d(j.content)), sha: j.sha };
+}
+function mergeIn(name, obj) {
+  let changed = false;
+  if (!obj) return changed;
+  if (name === 'kunci') {
+    for (const [m, v] of Object.entries(obj.keys || {})) {
+      if (!v || typeof v.t !== 'number') continue;
+      if (!KEYT[m] || v.t > KEYT[m]) { if (v.k) S.keys[m] = v.k; else delete S.keys[m]; KEYT[m] = v.t; changed = true; }
+    }
+    return changed;
+  }
+  for (const [id, t] of Object.entries(obj.del || {})) {
+    if (t > (DEL[id] || 0)) DEL[id] = t;
+    if (S.results[id] && S.results[id].t <= t) { delete S.results[id]; changed = true; }
+  }
+  for (const [id, rec] of Object.entries(obj.results || {})) {
+    if (!/^r-/.test(id) || !rec || typeof rec.ans !== 'string') continue;
+    if ((DEL[id] || 0) >= rec.t) continue;
+    const loc = S.results[id];
+    if (!loc || rec.t > loc.t) { S.results[id] = rec; changed = true; }
+  }
+  return changed;
+}
+function build(name) {
+  if (name === 'kunci') {
+    const keys = {}; for (const m of new Set([...Object.keys(S.keys), ...Object.keys(KEYT)])) keys[m] = { k: S.keys[m] || '', t: KEYT[m] || 0 };
+    return { v: 1, keys };
+  }
+  const results = {}, del = {};
+  for (const [id, r] of Object.entries(S.results)) if (clsOf(id) === name) results[id] = r;
+  for (const [id, t] of Object.entries(DEL)) if (clsOf(id) === name) del[id] = t;
+  return { v: 1, kelas: name, results, del };
+}
+function needsPush(name, obj) {
+  const want = build(name);
+  if (!obj) return name === 'kunci' ? Object.keys(want.keys).length > 0 : Object.keys(want.results).length + Object.keys(want.del).length > 0;
+  if (name === 'kunci') return Object.entries(want.keys).some(([m, v]) => !obj.keys?.[m] || obj.keys[m].t < v.t);
+  return Object.entries(want.results).some(([id, r]) => !obj.results?.[id] || obj.results[id].t < r.t) || Object.entries(want.del).some(([id, t]) => !(obj.del?.[id] >= t));
+}
+async function ghPut(name) {
+  for (let i = 0; i < 4; i++) {
+    const body = { message: `${name === 'kunci' ? 'Kunci jawaban' : 'Hasil kelas ' + name}${GH.guru ? ' — ' + GH.guru : ''}`, content: b64e(JSON.stringify(build(name))) };
+    if (GH.sha[name]) body.sha = GH.sha[name];
+    const r = await gh(`/contents/data/${name}.json`, { method: 'PUT', body: JSON.stringify(body) });
+    if (r.ok) { GH.sha[name] = (await r.json()).content.sha; return; }
+    if (r.status === 409 || r.status === 422) { const g = await ghGet(name); mergeIn(name, g.obj); GH.sha[name] = g.sha; if (g.sha === null) delete GH.sha[name]; continue; }
+    throw await ghFail(r, 'menyimpan ' + name);
+  }
+  throw new Error('bentrok penyimpanan berulang, coba lagi');
+}
+async function ghSync() {
+  if (!GH.repo || !GH.token || ghBusy || !navigator.onLine) { ghStatus(); return; }
+  ghBusy = true; ghStatus();
+  let changed = false;
+  try {
+    const r = await gh('/contents/data');
+    let list = [];
+    if (r.ok) list = await r.json();
+    else if (r.status === 404) { const rr = await gh(''); if (!rr.ok) throw await ghFail(rr, 'repository'); }
+    else throw await ghFail(r, 'daftar file');
+    for (const f of list) {
+      if (f.type !== 'file' || !f.name.endsWith('.json')) continue;
+      const name = f.name.slice(0, -5);
+      if (GH.sha[name] === f.sha) continue;
+      const g = await ghGet(name);
+      if (mergeIn(name, g.obj)) changed = true;
+      GH.sha[name] = g.sha;
+      if (needsPush(name, g.obj)) dirty.add(name);
+    }
+    const remote = new Set(list.map(f => f.name.slice(0, -5)));
+    for (const name of Object.keys(GH.sha)) if (!remote.has(name)) { delete GH.sha[name]; dirty.add(name); }
+    if (changed) { saveLocal(); renderAll(); }
+    for (const name of [...dirty]) {
+      const empty = name === 'kunci' ? !Object.keys(KEYT).length : !Object.keys(build(name).results).length && !Object.keys(build(name).del).length;
+      if (!empty) await ghPut(name);
+      dirty.delete(name); ghSave();
+    }
+    saveLocal(); ghErr = ''; GH.last = Date.now();
+  } catch (e) { ghErr = e.message || 'tidak terhubung'; }
+  ghBusy = false; ghSave(); ghStatus(); renderAll();
+}
+function ghStatus() {
+  let t, cl = '';
+  if (!GH.repo || !GH.token) t = 'GitHub belum dihubungkan. Data sementara hanya di HP ini.';
+  else if (ghBusy) t = 'Menyinkronkan dengan GitHub…';
+  else if (ghErr) { t = `Gagal sinkron (${ghErr}). ${dirty.size ? dirty.size + ' file menunggu. ' : ''}Akan dicoba lagi otomatis.`; cl = 'bad'; }
+  else if (dirty.size) { t = `${dirty.size} file menunggu dikirim${navigator.onLine ? '' : ' (HP sedang offline)'}.`; cl = 'warn'; }
+  else { t = `Tersinkron dengan ${GH.repo}${GH.last ? ' · ' + new Date(GH.last).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : ''}.`; cl = 'ok'; }
+  $('#ghStat').innerHTML = `<div class="msg ${cl}">${esc(t)}</div>`;
+  $('#storeNote').textContent = !GH.repo ? 'Data tersimpan di HP ini' : ghErr || dirty.size ? 'HP ini · menunggu sinkron GitHub' : 'HP ini + GitHub ✓';
+}
+function syncInit() {
+  $('#ghRepo').value = GH.repo; $('#ghTok').value = GH.token; $('#ghGuru').value = GH.guru;
+  $('#ghTest').addEventListener('click', async () => {
+    const repo = $('#ghRepo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/+$/, '');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $('#ghStat').innerHTML = '<div class="msg bad">Tulis repository sebagai akun/nama, mis. smpn1montong/data-ljk.</div>'; return; }
+    const tok = $('#ghTok').value.trim(); if (!tok) { $('#ghStat').innerHTML = '<div class="msg bad">Isi token akses GitHub.</div>'; return; }
+    if (repo !== GH.repo) GH.sha = {};
+    GH.repo = repo; GH.token = tok; GH.guru = $('#ghGuru').value.trim(); ghSave();
+    $('#ghStat').innerHTML = '<div class="msg">Menghubungi GitHub…</div>';
+    try {
+      const r = await gh(''); if (!r.ok) throw await ghFail(r, 'repository');
+      const j = await r.json();
+      if (!j.private) { $('#ghStat').innerHTML = '<div class="msg bad">Repository ini <b>Public</b> — data siswa akan terlihat semua orang. Ubah menjadi Private (Settings → Danger Zone → Change visibility), lalu tes lagi.</div>'; return; }
+      Object.keys(S.results).forEach(id => dirty.add(clsOf(id))); if (Object.keys(S.keys).length) { for (const m of Object.keys(S.keys)) KEYT[m] = KEYT[m] || Date.now(); dirty.add('kunci'); }
+      ghErr = ''; ghSave(); toast('Terhubung ke GitHub'); ghSync();
+    } catch (e) { ghErr = e.message; ghStatus(); }
+  });
+  $('#ghNow').addEventListener('click', () => { ghErr = ''; ghSync(); });
+  window.addEventListener('online', () => { ghErr = ''; ghSync(); });
+  setInterval(() => { ghErr = ''; ghSync(); }, 90000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ghSync(); });
+  ghStatus(); ghSync();
+}
+
+// ---------- kamera otomatis ----------
+const L = { on: false, stream: null, timer: 0, hist: [], armed: true, miss: 0, wl: null, ac: null, lastPts: null, note: null, n: 0 };
+const small = document.createElement('canvas');
+function lvSay(t) { const n = L.note && performance.now() < L.note.until ? L.note.text : t; if ($('#lvTxt').textContent !== n) $('#lvTxt').textContent = n; }
+async function openLive() {
+  $('#live').hidden = false; document.body.style.overflow = 'hidden'; L.hist = []; L.miss = 0;
+  $('#lvCnt').textContent = L.n ? `${L.n} lembar tersimpan` : '';
+  if (!L.stream) {
+    lvSay('Menyalakan kamera…');
+    try {
+      L.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    } catch (e) {
+      closeLive();
+      $('#homeMsg').innerHTML = `<div class="msg bad">Kamera tidak bisa dibuka (${esc(e.name || e.message)}). Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi. Sementara itu bisa memakai “Foto manual”.</div>`;
+      return;
+    }
+    const v = $('#vid'); v.srcObject = L.stream; try { await v.play(); } catch { }
+  }
+  try { if (navigator.wakeLock) L.wl = await navigator.wakeLock.request('screen'); } catch { }
+  L.on = true; clearTimeout(L.timer); tick();
+}
+function pauseLive() { L.on = false; clearTimeout(L.timer); $('#live').hidden = true; document.body.style.overflow = ''; }
+function closeLive() {
+  pauseLive();
+  if (L.stream) { L.stream.getTracks().forEach(t => t.stop()); L.stream = null; }
+  try { L.wl && L.wl.release(); } catch { } L.wl = null;
+}
+function beep() {
+  try { const ac = L.ac, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 1320; g.gain.value = 0.18; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.12); } catch { }
+  try { navigator.vibrate && navigator.vibrate(60); } catch { }
+}
+function tick() {
+  if (!L.on) return;
+  const v = $('#vid'), lv = $('#lv');
+  if (v.videoWidth) {
+    const W = v.videoWidth, H = v.videoHeight, f = 720 / Math.max(W, H), now = performance.now(), diag = Math.hypot(W, H);
+    small.width = Math.round(W * f); small.height = Math.round(H * f);
+    small.getContext('2d', { willReadFrequently: true }).drawImage(v, 0, 0, small.width, small.height);
+    const gsm = grayOf(small), loc = OMR.locate(gsm);
+    if (lv.width !== W || lv.height !== H) { lv.width = W; lv.height = H; }
+    const c = lv.getContext('2d'); c.clearRect(0, 0, W, H); c.lineWidth = Math.max(4, W / 180); c.lineJoin = 'round';
+    if (!loc.fail) {
+      L.miss = 0;
+      const pts = loc.corners.map(([x, y]) => [x / f, y / f]);
+      const far = (A, B) => Math.max(...A.map((p, i) => Math.hypot(p[0] - B[i][0], p[1] - B[i][1]))) / diag;
+      if (!L.armed && L.lastPts && far(pts, L.lastPts) > 0.15) L.armed = true;
+      L.hist.push({ t: now, pts }); L.hist = L.hist.filter(h => now - h.t < 1400);
+      const span = now - L.hist[0].t, moved = Math.max(...L.hist.map(h => far(h.pts, pts))), steady = span >= 900 && moved < 0.02;
+      c.strokeStyle = !L.armed ? '#f5c04a' : steady ? '#4fd18b' : '#ffffff'; c.setLineDash([]);
+      c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.stroke();
+      if (!L.armed && steady && L.lastAns && now - (L.cmpT || 0) > 500) {
+        // lembar baru? bandingkan isi jawaban dengan lembar terakhir yang tersimpan
+        L.cmpT = now;
+        const rr = OMR.read(gsm);
+        if (rr.ok) {
+          const diff = rr.answers.reduce((n, a, i) => n + (a !== L.lastAns[i] ? 1 : 0), 0);
+          if (diff >= 3 || (rr.mapel >= 0 && rr.mapel !== L.lastMapel)) L.armed = true; else L.same = true;
+        }
+      }
+      if (!L.armed) lvSay(L.same ? 'Lembar ini sudah tersimpan — ganti dengan LJK berikutnya (atau ketuk tombol jepret)' : 'Ganti dengan LJK berikutnya…');
+      else if (steady) { capture(); return; }
+      else lvSay(moved < 0.02 ? 'LJK terdeteksi — tahan sebentar…' : 'Tahan HP tetap diam…');
+    } else {
+      L.hist = []; if (++L.miss >= 3) L.armed = true;
+      const gh = H * 0.82, gw = Math.min(W * 0.9, gh * 0.715), gH = gw / 0.715;
+      c.strokeStyle = '#ffffffaa'; c.setLineDash([W / 60, W / 80]); c.strokeRect((W - gw) / 2, (H - gH) / 2, gw, gH);
+      lvSay(!L.armed ? 'Ganti dengan LJK berikutnya…' : loc.fail === 'bubble' ? 'Dekatkan dan luruskan HP — bubble belum jelas' : 'Arahkan kamera ke LJK — keempat sudut bingkai hitam masuk layar');
+    }
+  }
+  L.timer = setTimeout(tick, 110);
+}
+function capture() {
+  const v = $('#vid'); if (!v.videoWidth) return;
+  beep();
+  const cv = toCanvas(v, v.videoWidth, v.videoHeight);
+  L.lastPts = L.hist.length ? L.hist[L.hist.length - 1].pts : null; L.armed = false; L.same = false; L.hist = [];
+  pauseLive();
+  S.queue = [{ canvas: cv, name: 'Kamera ' + new Date().toLocaleTimeString('id-ID'), live: true }];
+  nextItem();
+}
+
+// ---------- tampilan ----------
+function renderAll() { renderKunci(); renderRekap(); if (S.cur) renderRes(); }
+function route() {
+  const v = ['scan', 'kunci', 'rekap'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scan';
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
+  document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v));
+  if (v === 'rekap') renderRekap(); if (v === 'kunci') renderKunci();
+}
+$('#rMapel').innerHTML = `<option value="-1">— pilih mapel —</option>` + M.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+$('#kelasNow').innerHTML = '<option value="">— pilih kelas —</option>' + KELAS.map(k => `<option>${k}</option>`).join('');
+$('#kelasNow').value = KELAS.includes(lsGet('ljk-kelas', '')) ? lsGet('ljk-kelas', '') : '';
+function updHome() {
+  const ok = !!$('#kelasNow').value;
+  document.querySelectorAll('.drop .btn').forEach(b => b.classList.toggle('off', !ok));
+  $('#kelasHint').textContent = ok ? 'No. absen otomatis melanjutkan data kelas ini. Isi kolom di samping hanya bila ingin mulai dari nomor lain.' : 'Pilih kelas dulu untuk mulai memindai.';
+}
+$('#kelasNow').addEventListener('change', e => { lsSet('ljk-kelas', e.target.value); $('#absenNext').value = ''; updHome(); });
+updHome();
+$('#fCam').addEventListener('change', e => { enqueue([...e.target.files]); e.target.value = ''; });
+$('#fFiles').addEventListener('change', e => { enqueue([...e.target.files]); e.target.value = ''; });
+$('#homeMsg').addEventListener('click', e => { if (e.target.id === 'bNext') nextItem(); });
+$('#scanRes').addEventListener('pointerdown', e => { if (!e.target.closest('#bNextCam')) stopBack(); }, true);
+$('#rMapel').addEventListener('change', () => { if (S.cur) S.cur.mapelGuess = false; renderRes(); persist(false); });
+$('#rAbsen').addEventListener('change', () => { $('#rNama').value = ''; autoName(); persist(false); });
+$('#rNama').addEventListener('change', () => persist(false));
+$('#rGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b || !S.cur) return;
+  const q = +b.dataset.q, cyc = ['A', 'B', 'C', 'D', '_'], a = S.cur.ans[q];
+  S.cur.ans[q] = cyc[(cyc.indexOf(a) + 1) % 5]; S.cur.unsure.delete(q); renderRes();
+  clearTimeout(persistT); persistT = setTimeout(() => persist(false), 700);
+});
+$('#bSave').addEventListener('click', async () => { if (await persist(true) && S.queue.length) setTimeout(nextItem, 400); });
+$('#bNextCam').addEventListener('click', goNext);
+$('#bDone').addEventListener('click', () => {
+  const c = S.cur; if (c && !c.savedId) { $('#rSaved').insertAdjacentHTML('afterbegin', '<div class="msg bad">Lembar ini belum tersimpan. Lengkapi dulu, atau tekan “Batalkan lembar ini”.</div>'); window.scrollTo(0, 0); return; }
+  stopBack(); S.queue = []; S.cur = null; showScan('home'); window.scrollTo(0, 0);
+});
+$('#bUndo').addEventListener('click', async () => {
+  const c = S.cur; if (!c) return; stopBack();
+  if (c.savedId) await delResult(c.savedId);
+  c.savedId = 'x'; toast('Lembar dibatalkan, tidak disimpan'); goNext();
+});
+$('#bLive').addEventListener('click', () => {
+  try { L.ac = L.ac || new (window.AudioContext || window.webkitAudioContext)(); L.ac.resume && L.ac.resume(); } catch { }
+  if (!$('#kelasNow').value) return; $('#homeMsg').innerHTML = ''; L.armed = true; L.lastPts = null; openLive();
+});
+$('#lvClose').addEventListener('click', closeLive);
+$('#lvShot').addEventListener('click', capture);
+document.addEventListener('visibilitychange', () => { if (document.hidden && L.stream && !L.on) closeLive(); });
+$('#bkSave').addEventListener('click', () => {
+  saveBlob(`cadangan-koreksi-ljk-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ app: 'ljk-montong', v: 1, keys: S.keys, results: S.results })], { type: 'application/json' }));
+  toast('Cadangan diunduh');
+});
+$('#bkLoad').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'ljk-montong') throw new Error('bukan file cadangan aplikasi ini');
+    let n = 0; for (const [id, r] of Object.entries(d.results || {})) if (/^r-/.test(id) && r && typeof r.ans === 'string') { S.results[id] = r; markPend(id); n++; }
+    for (const [m, k] of Object.entries(d.keys || {})) if (typeof k === 'string' && !S.keys[m]) S.keys[m] = k;
+    saveLocal(); renderAll(); $('#xMsg').innerHTML = `<div class="msg ok">${n} hasil dipulihkan.</div>`;
+  } catch (er) { $('#xMsg').innerHTML = `<div class="msg bad">Gagal memulihkan: ${esc(er.message)}.</div>`; }
+});
+$('#kChips').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setKMapel(+b.dataset.m); });
+$('#kGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-o]'); if (!b) return;
+  const q = +b.dataset.q; S.kDraft[q] = S.kDraft[q] === b.dataset.o ? '-' : b.dataset.o; renderKunci();
+});
+$('#kApply').addEventListener('click', () => {
+  const s = $('#kPaste').value.toUpperCase().replace(/[^ABCD-]/g, '').slice(0, 50);
+  if (!s) { $('#kMsg').innerHTML = '<div class="msg warn">Tidak ada huruf A–D yang terbaca.</div>'; return; }
+  S.kDraft = s.padEnd(50, '-').split(''); $('#kMsg').innerHTML = `<div class="msg ok">${s.replace(/-/g, '').length} jawaban diterapkan. Periksa lalu simpan.</div>`; renderKunci();
+});
+$('#kClear').addEventListener('click', () => { S.kDraft = Array(50).fill('-'); renderKunci(); });
+$('#kScan').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('#kMsg').innerHTML = '<div class="msg">Membaca LJK kunci…</div>'; await nextFrame();
+  try {
+    const [it] = await fileToCanvases(f), r = OMR.read(grayOf(it.canvas));
+    if (!r.ok) { $('#kMsg').innerHTML = `<div class="msg bad">${esc(r.error)}</div>`; return; }
+    if (r.mapel >= 0) S.kMapel = r.mapel;
+    const last = r.answers.reduce((l, a, i) => a ? i : l, -1);
+    S.kDraft = r.answers.map((a, i) => i > last ? '-' : 'ABCD'.includes(a) ? a : '-');
+    const gaps = r.answers.slice(0, last + 1).filter(a => !'ABCD'.includes(a) || !a).length;
+    $('#kMsg').innerHTML = `<div class="msg ${gaps || r.mapel < 0 ? 'warn' : 'ok'}">Terbaca ${last + 1} soal untuk ${esc(M[S.kMapel])}${r.mapel < 0 ? ' (bubble mapel kosong — mapel yang sedang dipilih dipakai)' : ''}${gaps ? `, ${gaps} nomor kosong/ganda` : ''}. Periksa lalu tekan Simpan.</div>`;
+    renderKunci();
+  } catch (er) { $('#kMsg').innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
+});
+$('#kSave').addEventListener('click', async () => {
+  const v = S.kDraft.join('').replace(/-+$/, '');
+  if (v) S.keys[S.kMapel] = v; else delete S.keys[S.kMapel];
+  $('#kSave').disabled = true;
+  try { await putKeys(); toast(`Kunci ${M[S.kMapel]} tersimpan`); onKeysSaved(S.kMapel); } catch (e) { $('#kMsg').innerHTML = `<div class="msg bad">Gagal menyimpan (${esc(e.code || e.message)}).</div>`; }
+  renderAll();
+});
+$('#fKelas').addEventListener('change', e => { lsSet('ljk-fk', e.target.value); renderRekap(); });
+$('#fMapel').addEventListener('change', e => { lsSet('ljk-fm', e.target.value); renderRekap(); });
+$('#rkTab').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Hapus?'; b.style.borderColor = 'var(--bad)'; b.style.color = 'var(--bad)'; return; }
+  try { await delResult(b.dataset.del); toast('Hasil dihapus'); } catch { toast('Gagal menghapus'); }
+  renderRekap();
+});
+$('#xOne').addEventListener('click', () => exportXlsx(false));
+$('#xAll').addEventListener('click', () => exportXlsx(true));
+$('#xCopy').addEventListener('click', copyTable);
+window.addEventListener('hashchange', route);
+route(); initLocal(); syncInit();
+}
+</script>
+<script>
+try { localStorage.setItem('ljk-variant', 'github.html'); } catch (e) { }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+(function () {
+  let dip = null; const b = document.getElementById('bInstall');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; if (b) b.hidden = false; });
+  window.addEventListener('appinstalled', () => { if (b) b.hidden = true; });
+  if (b) b.addEventListener('click', async () => { if (!dip) return; dip.prompt(); try { await dip.userChoice; } catch (e) { } dip = null; b.hidden = true; });
+})();
+</script>
+</body>
+</html>
