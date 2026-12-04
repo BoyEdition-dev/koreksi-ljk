@@ -1,5 +1,5 @@
 // Service worker: aplikasi tetap terbuka tanpa internet.
-const CACHE = 'koreksi-ljk-v1';
+const CACHE = 'koreksi-ljk-v7';
 const CORE = ['./', 'index.html', 'hp.html', 'github.html', 'gdrive.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 self.addEventListener('install', e => {

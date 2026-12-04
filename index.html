@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 // buka langsung versi yang terakhir dipilih (kecuali ingin memilih ulang)
-try { const v = localStorage.getItem('ljk-variant'); if (v && !/[?&]pilih/.test(location.search)) location.replace(v); } catch (e) { }
+try { const v = localStorage.getItem('ljk-variant'); if (v && !/[?&]pilih/.test(location.search)) location.replace('hp.html'); } catch (e) { }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -34,10 +34,10 @@ p.note{color:var(--mute);font-size:14px;margin:6px 2px}
 <header><div><h1>Koreksi LJK · ASAS 2026/2027</h1><p>UPT SMP Negeri 1 Montong — pilih tempat penyimpanan hasil</p></div></header>
 <main>
   <a class="opt" href="hp.html"><span class="go">›</span><b>Penyimpanan HP</b><span>Paling sederhana, tanpa akun. Data hanya ada di HP ini, jadi unduh cadangan secara berkala.</span></a>
-  <a class="opt" href="github.html"><span class="go">›</span><b>Penyimpanan GitHub</b><span>Data tersimpan di repository GitHub privat dan bisa dibuka dari HP mana pun. Perlu token akses.</span></a>
-  <a class="opt" href="gdrive.html"><span class="go">›</span><b>Penyimpanan Google Drive</b><span>Setiap hasil langsung masuk Google Sheet, dan rekap satu sekolah terkumpul di satu file.</span></a>
-  <p class="note">Versi yang dipilih akan dibuka otomatis setiap kali aplikasi dijalankan. Untuk berganti, ketuk “Ganti versi” di bagian atas aplikasi.</p>
-  <p class="note">Ketiganya memakai kamera otomatis, kunci jawaban, dan unduhan Excel yang sama. Di HP yang sama, ketiga versi memakai data yang sama, jadi Anda bisa berpindah versi kapan saja tanpa kehilangan hasil.</p>
+  <a class="opt" href="hp.html"><span class="go">›</span><b>Penyimpanan GitHub</b><span>Diarahkan ke Penyimpanan HP. Data setiap guru tersimpan di HP masing-masing.</span></a>
+  <a class="opt" href="hp.html"><span class="go">›</span><b>Penyimpanan Google Drive</b><span>Diarahkan ke Penyimpanan HP. Data setiap guru tersimpan di HP masing-masing.</span></a>
+  <p class="note">Semua pilihan membuka Penyimpanan HP: 1 guru memakai 1 HP, dan data tidak tercampur dengan guru lain.</p>
+  <p class="note">Unduh cadangan secara berkala dari menu Rekap nilai, karena data hanya tersimpan di HP ini.</p>
 </main>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });</script>
 </body>

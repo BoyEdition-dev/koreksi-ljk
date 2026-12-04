@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#111316);--paper:light-dark(#fff,#1b1e23);--ink:light-dark(#15171b,#eceef1);--mute:light-dark(#5d636d,#9aa1ac);--line:light-dark(#d9dcd6,#2e333b);--band:light-dark(#1d1f22,#000);--acc:light-dark(#1747c8,#7ea0ff);--ok:light-dark(#137a43,#4fd18b);--okb:light-dark(#e3f4ea,#173826);--bad:light-dark(#c62d25,#ff7a70);--badb:light-dark(#fbe7e5,#40201d);--warn:light-dark(#9a6a00,#f5c04a);--warnb:light-dark(#fff3d1,#3a3018)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 header{background:var(--band);color:#fff;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
 .hd{max-width:780px;margin:auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -115,7 +116,8 @@ td.del button{min-height:36px;min-width:40px;padding:4px 8px;font-size:13px;bord
   <div id="scanHome">
     <div class="card">
       <h2>Foto LJK, nilai langsung keluar</h2>
-      <p class="mute">Untuk LJK UPT SMP Negeri 1 Montong (50 soal A–D). Mapel dibaca otomatis dari bubble mata pelajaran.</p>
+      <p class="mute">Untuk LJK UPT SMP Negeri 1 Montong (50 soal A–D). </p>
+      <p id="mapelNow" style="font-weight:700;margin:0 0 12px"></p>
       <div class="row">
         <div><label for="kelasNow">Kelas yang dikoreksi</label><select id="kelasNow"></select></div>
         <div style="flex:0 1 150px"><label for="absenNext">Mulai dari absen</label><input id="absenNext" inputmode="numeric" placeholder="otomatis" autocomplete="off"></div>
@@ -152,10 +154,16 @@ td.del button{min-height:36px;min-width:40px;padding:4px 8px;font-size:13px;bord
       <div id="rSaved"></div>
       <div class="row">
         <div><label for="rMapel">Mata pelajaran</label><select id="rMapel"></select></div>
-        <div style="flex:0 1 80px"><label>Kelas</label><div id="rKelasTxt" style="font-weight:800;font-size:20px;min-height:46px;display:flex;align-items:center"></div></div>
+        <div style="flex:0 1 100px"><label for="rKelas">Kelas</label><select id="rKelas"></select></div>
         <div style="flex:0 1 110px"><label for="rAbsen">No. absen</label><input id="rAbsen" inputmode="numeric" autocomplete="off"></div>
       </div>
-      <div style="margin-top:10px"><label for="rNama">Nama siswa (opsional)</label><input id="rNama" autocomplete="off"></div>
+      <div style="margin-top:10px"><label for="rNama">Nama siswa</label><input id="rNama" autocomplete="off"></div>
+      <div class="row" id="rIdRow" hidden style="margin-top:10px">
+        <div style="flex:2 1 170px"><label for="rNopes">No. peserta</label><input id="rNopes" inputmode="numeric" autocomplete="off"></div>
+        <div style="flex:2 1 130px"><label for="rNisn">NISN</label><input id="rNisn" inputmode="numeric" autocomplete="off"></div>
+        <div style="flex:1 1 70px"><label for="rRuang">Ruang</label><input id="rRuang" inputmode="numeric" autocomplete="off"></div>
+        <div style="flex:2 1 150px"><label for="rTgl">Tanggal asesmen</label><input id="rTgl" type="date"></div>
+      </div>
       <div class="actions"><button class="pri" id="bNextCam">Foto berikutnya</button><button id="bSave" hidden>Simpan</button><button id="bUndo">Batalkan lembar ini</button><button id="bDone">Selesai / ganti kelas</button></div>
     </div>
     <div class="card">
@@ -169,11 +177,14 @@ td.del button{min-height:36px;min-width:40px;padding:4px 8px;font-size:13px;bord
 
 <section class="view" id="v-kunci">
   <div class="card">
-    <h2>Kunci jawaban per mapel</h2>
-    <p class="mute">Jumlah soal mengikuti nomor terakhir yang diisi. Nilai di rekap ikut diperbarui jika kunci diubah.</p>
-    <div class="chips" id="kChips"></div>
+    <h2>Mata pelajaran</h2>
+    <p class="mute">1 HP untuk 1 guru dan 1 mata pelajaran. Kunci jawaban, hasil scan, dan rekap nilai hanya untuk mata pelajaran yang dipilih di sini.</p>
+    <select id="kMapelSel" aria-label="Mata pelajaran"></select>
+    <div class="chips" id="kChips" hidden></div>
   </div>
-  <div class="card">
+  <div class="card" id="kCard">
+    <h2 id="kTitle" style="margin-bottom:4px">Kunci jawaban</h2>
+    <p class="mute" style="margin-top:0">Jumlah soal mengikuti nomor terakhir yang diisi. Nilai di rekap ikut diperbarui jika kunci diubah.</p>
     <div class="row">
       <div style="flex:3 1 220px"><label for="kPaste">Ketik / tempel kunci</label><input id="kPaste" placeholder="mis. ABCDA BDCCA … (tanda - untuk soal dilewati)" autocomplete="off" autocapitalize="characters"></div>
       <div style="flex:1 1 120px"><button id="kApply" style="width:100%">Terapkan</button></div>
@@ -193,17 +204,25 @@ td.del button{min-height:36px;min-width:40px;padding:4px 8px;font-size:13px;bord
     <h2 id="rkTitle">Rekap nilai</h2>
     <div class="row">
       <div><label for="fKelas">Kelas</label><select id="fKelas"></select></div>
-      <div><label for="fMapel">Mata pelajaran</label><select id="fMapel"></select></div>
+      <div><label>Mata pelajaran</label><div id="fMapelTx" style="min-height:44px;display:flex;align-items:center;font-weight:700"></div><select id="fMapel" hidden></select></div>
     </div>
     <div class="stats" id="rkStats"></div>
-    <div class="actions"><button class="pri" id="xOne">Unduh Excel (tampilan ini)</button><button id="xAll">Unduh semua kelas</button><button id="xCopy">Salin tabel</button></div>
+    <div class="actions"><button class="pri" id="xOne" style="flex:1 1 100%">Unduh Excel</button><button id="xAll" hidden></button><button id="xCopy" hidden></button></div>
+    <p class="mute" style="margin:8px 0 0;font-size:13px">File tersimpan di folder <b>Download</b>. Untuk membukanya, HP perlu aplikasi pembuka Excel seperti Google Spreadsheet, Microsoft Excel, atau WPS Office.</p>
     <details style="margin-top:12px"><summary class="mute" style="cursor:pointer;min-height:32px">Cadangan data (penting: data hanya tersimpan di browser HP ini)</summary>
       <p class="mute" style="margin-top:8px">Unduh cadangan secara berkala. File cadangan bisa dipulihkan di HP/laptop lain atau setelah riwayat browser dihapus.</p>
       <div class="actions"><button id="bkSave">Unduh cadangan</button><label class="btn" for="bkLoad">Pulihkan dari cadangan<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
     </details>
     <div id="xMsg"></div>
   </div>
+  <div id="rkMiss"></div>
   <div class="card" style="padding:6px 12px"><div style="overflow-x:auto"><table id="rkTab"></table></div></div>
+  <div class="card" id="sisCard">
+    <h3>Daftar siswa</h3>
+    <p class="mute" id="sisInfo"></p>
+    <div class="actions"><label class="btn pri" for="sisLoad">Masukkan daftar siswa (Excel/CSV)<input type="file" id="sisLoad" accept=".xlsx,.xls,.csv" hidden></label><button id="sisTpl">Unduh format Excel</button><button id="sisDel">Hapus daftar</button></div>
+    <div id="sisMsg"></div>
+  </div>
 
 </section>
 </main>
@@ -224,6 +243,19 @@ const OMR = (() => {
   };
   const MAPEL = ['PABP', 'Pend. Pancasila', 'Bhs. Indonesia', 'Bhs. Inggris', 'Matematika', 'IPA', 'IPS', 'Informatika', 'PJOK', 'Prakarya', 'Bhs. Jawa'];
   const OPT = 'ABCD';
+  const T2 = {"unit":6.73,"marks":[[63.97,63.97],[1350.03,63.97],[1350.03,1935.83],[63.97,1935.83]],"rId":10.44,"rAns":17.51,"fields":{"nama":{"slots":[[[127.93,437.67],[127.93,463.93],[127.93,490.19],[127.93,516.45],[127.93,542.71],[127.93,568.97],[127.93,595.23],[127.93,621.49],[127.93,647.75],[127.93,674.01],[127.93,700.27],[127.93,726.53],[127.93,752.79],[127.93,779.05],[127.93,805.31],[127.93,831.57],[127.93,857.83],[127.93,884.09],[127.93,910.35],[127.93,936.61],[127.93,962.87],[127.93,989.13],[127.93,1015.39],[127.93,1041.65],[127.93,1067.91],[127.93,1094.17]],[[157.56,437.67],[157.56,463.93],[157.56,490.19],[157.56,516.45],[157.56,542.71],[157.56,568.97],[157.56,595.23],[157.56,621.49],[157.56,647.75],[157.56,674.01],[157.56,700.27],[157.56,726.53],[157.56,752.79],[157.56,779.05],[157.56,805.31],[157.56,831.57],[157.56,857.83],[157.56,884.09],[157.56,910.35],[157.56,936.61],[157.56,962.87],[157.56,989.13],[157.56,1015.39],[157.56,1041.65],[157.56,1067.91],[157.56,1094.17]],[[187.19,437.67],[187.19,463.93],[187.19,490.19],[187.19,516.45],[187.19,542.71],[187.19,568.97],[187.19,595.23],[187.19,621.49],[187.19,647.75],[187.19,674.01],[187.19,700.27],[187.19,726.53],[187.19,752.79],[187.19,779.05],[187.19,805.31],[187.19,831.57],[187.19,857.83],[187.19,884.09],[187.19,910.35],[187.19,936.61],[187.19,962.87],[187.19,989.13],[187.19,1015.39],[187.19,1041.65],[187.19,1067.91],[187.19,1094.17]],[[216.81,437.67],[216.81,463.93],[216.81,490.19],[216.81,516.45],[216.81,542.71],[216.81,568.97],[216.81,595.23],[216.81,621.49],[216.81,647.75],[216.81,674.01],[216.81,700.27],[216.81,726.53],[216.81,752.79],[216.81,779.05],[216.81,805.31],[216.81,831.57],[216.81,857.83],[216.81,884.09],[216.81,910.35],[216.81,936.61],[216.81,962.87],[216.81,989.13],[216.81,1015.39],[216.81,1041.65],[216.81,1067.91],[216.81,1094.17]],[[246.44,437.67],[246.44,463.93],[246.44,490.19],[246.44,516.45],[246.44,542.71],[246.44,568.97],[246.44,595.23],[246.44,621.49],[246.44,647.75],[246.44,674.01],[246.44,700.27],[246.44,726.53],[246.44,752.79],[246.44,779.05],[246.44,805.31],[246.44,831.57],[246.44,857.83],[246.44,884.09],[246.44,910.35],[246.44,936.61],[246.44,962.87],[246.44,989.13],[246.44,1015.39],[246.44,1041.65],[246.44,1067.91],[246.44,1094.17]],[[276.07,437.67],[276.07,463.93],[276.07,490.19],[276.07,516.45],[276.07,542.71],[276.07,568.97],[276.07,595.23],[276.07,621.49],[276.07,647.75],[276.07,674.01],[276.07,700.27],[276.07,726.53],[276.07,752.79],[276.07,779.05],[276.07,805.31],[276.07,831.57],[276.07,857.83],[276.07,884.09],[276.07,910.35],[276.07,936.61],[276.07,962.87],[276.07,989.13],[276.07,1015.39],[276.07,1041.65],[276.07,1067.91],[276.07,1094.17]],[[305.69,437.67],[305.69,463.93],[305.69,490.19],[305.69,516.45],[305.69,542.71],[305.69,568.97],[305.69,595.23],[305.69,621.49],[305.69,647.75],[305.69,674.01],[305.69,700.27],[305.69,726.53],[305.69,752.79],[305.69,779.05],[305.69,805.31],[305.69,831.57],[305.69,857.83],[305.69,884.09],[305.69,910.35],[305.69,936.61],[305.69,962.87],[305.69,989.13],[305.69,1015.39],[305.69,1041.65],[305.69,1067.91],[305.69,1094.17]],[[335.32,437.67],[335.32,463.93],[335.32,490.19],[335.32,516.45],[335.32,542.71],[335.32,568.97],[335.32,595.23],[335.32,621.49],[335.32,647.75],[335.32,674.01],[335.32,700.27],[335.32,726.53],[335.32,752.79],[335.32,779.05],[335.32,805.31],[335.32,831.57],[335.32,857.83],[335.32,884.09],[335.32,910.35],[335.32,936.61],[335.32,962.87],[335.32,989.13],[335.32,1015.39],[335.32,1041.65],[335.32,1067.91],[335.32,1094.17]],[[364.95,437.67],[364.95,463.93],[364.95,490.19],[364.95,516.45],[364.95,542.71],[364.95,568.97],[364.95,595.23],[364.95,621.49],[364.95,647.75],[364.95,674.01],[364.95,700.27],[364.95,726.53],[364.95,752.79],[364.95,779.05],[364.95,805.31],[364.95,831.57],[364.95,857.83],[364.95,884.09],[364.95,910.35],[364.95,936.61],[364.95,962.87],[364.95,989.13],[364.95,1015.39],[364.95,1041.65],[364.95,1067.91],[364.95,1094.17]],[[394.57,437.67],[394.57,463.93],[394.57,490.19],[394.57,516.45],[394.57,542.71],[394.57,568.97],[394.57,595.23],[394.57,621.49],[394.57,647.75],[394.57,674.01],[394.57,700.27],[394.57,726.53],[394.57,752.79],[394.57,779.05],[394.57,805.31],[394.57,831.57],[394.57,857.83],[394.57,884.09],[394.57,910.35],[394.57,936.61],[394.57,962.87],[394.57,989.13],[394.57,1015.39],[394.57,1041.65],[394.57,1067.91],[394.57,1094.17]],[[424.2,437.67],[424.2,463.93],[424.2,490.19],[424.2,516.45],[424.2,542.71],[424.2,568.97],[424.2,595.23],[424.2,621.49],[424.2,647.75],[424.2,674.01],[424.2,700.27],[424.2,726.53],[424.2,752.79],[424.2,779.05],[424.2,805.31],[424.2,831.57],[424.2,857.83],[424.2,884.09],[424.2,910.35],[424.2,936.61],[424.2,962.87],[424.2,989.13],[424.2,1015.39],[424.2,1041.65],[424.2,1067.91],[424.2,1094.17]],[[453.83,437.67],[453.83,463.93],[453.83,490.19],[453.83,516.45],[453.83,542.71],[453.83,568.97],[453.83,595.23],[453.83,621.49],[453.83,647.75],[453.83,674.01],[453.83,700.27],[453.83,726.53],[453.83,752.79],[453.83,779.05],[453.83,805.31],[453.83,831.57],[453.83,857.83],[453.83,884.09],[453.83,910.35],[453.83,936.61],[453.83,962.87],[453.83,989.13],[453.83,1015.39],[453.83,1041.65],[453.83,1067.91],[453.83,1094.17]],[[483.45,437.67],[483.45,463.93],[483.45,490.19],[483.45,516.45],[483.45,542.71],[483.45,568.97],[483.45,595.23],[483.45,621.49],[483.45,647.75],[483.45,674.01],[483.45,700.27],[483.45,726.53],[483.45,752.79],[483.45,779.05],[483.45,805.31],[483.45,831.57],[483.45,857.83],[483.45,884.09],[483.45,910.35],[483.45,936.61],[483.45,962.87],[483.45,989.13],[483.45,1015.39],[483.45,1041.65],[483.45,1067.91],[483.45,1094.17]],[[513.08,437.67],[513.08,463.93],[513.08,490.19],[513.08,516.45],[513.08,542.71],[513.08,568.97],[513.08,595.23],[513.08,621.49],[513.08,647.75],[513.08,674.01],[513.08,700.27],[513.08,726.53],[513.08,752.79],[513.08,779.05],[513.08,805.31],[513.08,831.57],[513.08,857.83],[513.08,884.09],[513.08,910.35],[513.08,936.61],[513.08,962.87],[513.08,989.13],[513.08,1015.39],[513.08,1041.65],[513.08,1067.91],[513.08,1094.17]],[[542.71,437.67],[542.71,463.93],[542.71,490.19],[542.71,516.45],[542.71,542.71],[542.71,568.97],[542.71,595.23],[542.71,621.49],[542.71,647.75],[542.71,674.01],[542.71,700.27],[542.71,726.53],[542.71,752.79],[542.71,779.05],[542.71,805.31],[542.71,831.57],[542.71,857.83],[542.71,884.09],[542.71,910.35],[542.71,936.61],[542.71,962.87],[542.71,989.13],[542.71,1015.39],[542.71,1041.65],[542.71,1067.91],[542.71,1094.17]],[[572.33,437.67],[572.33,463.93],[572.33,490.19],[572.33,516.45],[572.33,542.71],[572.33,568.97],[572.33,595.23],[572.33,621.49],[572.33,647.75],[572.33,674.01],[572.33,700.27],[572.33,726.53],[572.33,752.79],[572.33,779.05],[572.33,805.31],[572.33,831.57],[572.33,857.83],[572.33,884.09],[572.33,910.35],[572.33,936.61],[572.33,962.87],[572.33,989.13],[572.33,1015.39],[572.33,1041.65],[572.33,1067.91],[572.33,1094.17]],[[601.96,437.67],[601.96,463.93],[601.96,490.19],[601.96,516.45],[601.96,542.71],[601.96,568.97],[601.96,595.23],[601.96,621.49],[601.96,647.75],[601.96,674.01],[601.96,700.27],[601.96,726.53],[601.96,752.79],[601.96,779.05],[601.96,805.31],[601.96,831.57],[601.96,857.83],[601.96,884.09],[601.96,910.35],[601.96,936.61],[601.96,962.87],[601.96,989.13],[601.96,1015.39],[601.96,1041.65],[601.96,1067.91],[601.96,1094.17]],[[631.59,437.67],[631.59,463.93],[631.59,490.19],[631.59,516.45],[631.59,542.71],[631.59,568.97],[631.59,595.23],[631.59,621.49],[631.59,647.75],[631.59,674.01],[631.59,700.27],[631.59,726.53],[631.59,752.79],[631.59,779.05],[631.59,805.31],[631.59,831.57],[631.59,857.83],[631.59,884.09],[631.59,910.35],[631.59,936.61],[631.59,962.87],[631.59,989.13],[631.59,1015.39],[631.59,1041.65],[631.59,1067.91],[631.59,1094.17]],[[661.21,437.67],[661.21,463.93],[661.21,490.19],[661.21,516.45],[661.21,542.71],[661.21,568.97],[661.21,595.23],[661.21,621.49],[661.21,647.75],[661.21,674.01],[661.21,700.27],[661.21,726.53],[661.21,752.79],[661.21,779.05],[661.21,805.31],[661.21,831.57],[661.21,857.83],[661.21,884.09],[661.21,910.35],[661.21,936.61],[661.21,962.87],[661.21,989.13],[661.21,1015.39],[661.21,1041.65],[661.21,1067.91],[661.21,1094.17]],[[690.84,437.67],[690.84,463.93],[690.84,490.19],[690.84,516.45],[690.84,542.71],[690.84,568.97],[690.84,595.23],[690.84,621.49],[690.84,647.75],[690.84,674.01],[690.84,700.27],[690.84,726.53],[690.84,752.79],[690.84,779.05],[690.84,805.31],[690.84,831.57],[690.84,857.83],[690.84,884.09],[690.84,910.35],[690.84,936.61],[690.84,962.87],[690.84,989.13],[690.84,1015.39],[690.84,1041.65],[690.84,1067.91],[690.84,1094.17]]],"opts":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]},"nopes":{"slots":[[[747.4,437.67],[747.4,463.93],[747.4,490.19],[747.4,516.45],[747.4,542.71],[747.4,568.97],[747.4,595.23],[747.4,621.49],[747.4,647.75],[747.4,674.01]],[[777.03,437.67],[777.03,463.93],[777.03,490.19],[777.03,516.45],[777.03,542.71],[777.03,568.97],[777.03,595.23],[777.03,621.49],[777.03,647.75],[777.03,674.01]],[[806.65,437.67],[806.65,463.93],[806.65,490.19],[806.65,516.45],[806.65,542.71],[806.65,568.97],[806.65,595.23],[806.65,621.49],[806.65,647.75],[806.65,674.01]],[[836.28,437.67],[836.28,463.93],[836.28,490.19],[836.28,516.45],[836.28,542.71],[836.28,568.97],[836.28,595.23],[836.28,621.49],[836.28,647.75],[836.28,674.01]],[[865.91,437.67],[865.91,463.93],[865.91,490.19],[865.91,516.45],[865.91,542.71],[865.91,568.97],[865.91,595.23],[865.91,621.49],[865.91,647.75],[865.91,674.01]],[[895.53,437.67],[895.53,463.93],[895.53,490.19],[895.53,516.45],[895.53,542.71],[895.53,568.97],[895.53,595.23],[895.53,621.49],[895.53,647.75],[895.53,674.01]],[[925.16,437.67],[925.16,463.93],[925.16,490.19],[925.16,516.45],[925.16,542.71],[925.16,568.97],[925.16,595.23],[925.16,621.49],[925.16,647.75],[925.16,674.01]],[[954.79,437.67],[954.79,463.93],[954.79,490.19],[954.79,516.45],[954.79,542.71],[954.79,568.97],[954.79,595.23],[954.79,621.49],[954.79,647.75],[954.79,674.01]],[[984.41,437.67],[984.41,463.93],[984.41,490.19],[984.41,516.45],[984.41,542.71],[984.41,568.97],[984.41,595.23],[984.41,621.49],[984.41,647.75],[984.41,674.01]],[[1014.04,437.67],[1014.04,463.93],[1014.04,490.19],[1014.04,516.45],[1014.04,542.71],[1014.04,568.97],[1014.04,595.23],[1014.04,621.49],[1014.04,647.75],[1014.04,674.01]],[[1043.67,437.67],[1043.67,463.93],[1043.67,490.19],[1043.67,516.45],[1043.67,542.71],[1043.67,568.97],[1043.67,595.23],[1043.67,621.49],[1043.67,647.75],[1043.67,674.01]],[[1073.29,437.67],[1073.29,463.93],[1073.29,490.19],[1073.29,516.45],[1073.29,542.71],[1073.29,568.97],[1073.29,595.23],[1073.29,621.49],[1073.29,647.75],[1073.29,674.01]],[[1102.92,437.67],[1102.92,463.93],[1102.92,490.19],[1102.92,516.45],[1102.92,542.71],[1102.92,568.97],[1102.92,595.23],[1102.92,621.49],[1102.92,647.75],[1102.92,674.01]],[[1132.55,437.67],[1132.55,463.93],[1132.55,490.19],[1132.55,516.45],[1132.55,542.71],[1132.55,568.97],[1132.55,595.23],[1132.55,621.49],[1132.55,647.75],[1132.55,674.01]]],"opts":["0","1","2","3","4","5","6","7","8","9"]},"tingkat":{"slots":[[[1198.53,437.67],[1198.53,463.93],[1198.53,490.19]]],"opts":["7","8","9"]},"rombel":{"slots":[[[1272.6,437.67],[1272.6,463.93],[1272.6,490.19],[1272.6,516.45],[1272.6,542.71],[1272.6,568.97]]],"opts":["A","B","C","D","E","F"]},"nisn":{"slots":[[[747.4,801.27],[747.4,827.53],[747.4,853.79],[747.4,880.05],[747.4,906.31],[747.4,932.57],[747.4,958.83],[747.4,985.09],[747.4,1011.35],[747.4,1037.61]],[[777.03,801.27],[777.03,827.53],[777.03,853.79],[777.03,880.05],[777.03,906.31],[777.03,932.57],[777.03,958.83],[777.03,985.09],[777.03,1011.35],[777.03,1037.61]],[[806.65,801.27],[806.65,827.53],[806.65,853.79],[806.65,880.05],[806.65,906.31],[806.65,932.57],[806.65,958.83],[806.65,985.09],[806.65,1011.35],[806.65,1037.61]],[[836.28,801.27],[836.28,827.53],[836.28,853.79],[836.28,880.05],[836.28,906.31],[836.28,932.57],[836.28,958.83],[836.28,985.09],[836.28,1011.35],[836.28,1037.61]],[[865.91,801.27],[865.91,827.53],[865.91,853.79],[865.91,880.05],[865.91,906.31],[865.91,932.57],[865.91,958.83],[865.91,985.09],[865.91,1011.35],[865.91,1037.61]],[[895.53,801.27],[895.53,827.53],[895.53,853.79],[895.53,880.05],[895.53,906.31],[895.53,932.57],[895.53,958.83],[895.53,985.09],[895.53,1011.35],[895.53,1037.61]],[[925.16,801.27],[925.16,827.53],[925.16,853.79],[925.16,880.05],[925.16,906.31],[925.16,932.57],[925.16,958.83],[925.16,985.09],[925.16,1011.35],[925.16,1037.61]],[[954.79,801.27],[954.79,827.53],[954.79,853.79],[954.79,880.05],[954.79,906.31],[954.79,932.57],[954.79,958.83],[954.79,985.09],[954.79,1011.35],[954.79,1037.61]],[[984.41,801.27],[984.41,827.53],[984.41,853.79],[984.41,880.05],[984.41,906.31],[984.41,932.57],[984.41,958.83],[984.41,985.09],[984.41,1011.35],[984.41,1037.61]],[[1014.04,801.27],[1014.04,827.53],[1014.04,853.79],[1014.04,880.05],[1014.04,906.31],[1014.04,932.57],[1014.04,958.83],[1014.04,985.09],[1014.04,1011.35],[1014.04,1037.61]]],"opts":["0","1","2","3","4","5","6","7","8","9"]},"absen":{"slots":[[[1077.33,801.27],[1077.33,827.53],[1077.33,853.79],[1077.33,880.05],[1077.33,906.31],[1077.33,932.57],[1077.33,958.83],[1077.33,985.09],[1077.33,1011.35],[1077.33,1037.61]],[[1106.96,801.27],[1106.96,827.53],[1106.96,853.79],[1106.96,880.05],[1106.96,906.31],[1106.96,932.57],[1106.96,958.83],[1106.96,985.09],[1106.96,1011.35],[1106.96,1037.61]]],"opts":["0","1","2","3","4","5","6","7","8","9"]},"ruang":{"slots":[[[1205.27,801.27],[1205.27,827.53],[1205.27,853.79],[1205.27,880.05],[1205.27,906.31],[1205.27,932.57],[1205.27,958.83],[1205.27,985.09],[1205.27,1011.35],[1205.27,1037.61]],[[1234.89,801.27],[1234.89,827.53],[1234.89,853.79],[1234.89,880.05],[1234.89,906.31],[1234.89,932.57],[1234.89,958.83],[1234.89,985.09],[1234.89,1011.35],[1234.89,1037.61]]],"opts":["0","1","2","3","4","5","6","7","8","9"]},"tgl1":{"slots":[[[222.2,1171.6],[251.83,1171.6],[281.45,1171.6],[311.08,1171.6]]],"opts":["0","1","2","3"]},"tgl2":{"slots":[[[356.87,1171.6],[386.49,1171.6],[416.12,1171.6],[445.75,1171.6],[475.37,1171.6],[505.0,1171.6],[534.63,1171.6],[564.25,1171.6],[593.88,1171.6],[623.51,1171.6]]],"opts":["0","1","2","3","4","5","6","7","8","9"]},"bln":{"slots":[[[222.2,1201.23],[251.83,1201.23],[281.45,1201.23],[311.08,1201.23],[340.71,1201.23],[370.33,1201.23],[399.96,1201.23],[429.59,1201.23],[459.21,1201.23],[488.84,1201.23],[518.47,1201.23],[548.09,1201.23]]],"opts":["1","2","3","4","5","6","7","8","9","10","11","12"]},"thn":{"slots":[[[222.2,1230.85],[356.87,1230.85]]],"opts":["2026","2027"]}},"mapel":[[747.4,1124.47],[747.4,1154.77],[747.4,1185.07],[747.4,1215.37],[942.67,1124.47],[942.67,1154.77],[942.67,1185.07],[942.67,1215.37],[1137.93,1124.47],[1137.93,1154.77],[1137.93,1185.07]],"ans":[[[179.11,1447.67],[223.55,1447.67],[267.99,1447.67],[312.43,1447.67]],[[179.11,1492.11],[223.55,1492.11],[267.99,1492.11],[312.43,1492.11]],[[179.11,1536.55],[223.55,1536.55],[267.99,1536.55],[312.43,1536.55]],[[179.11,1580.99],[223.55,1580.99],[267.99,1580.99],[312.43,1580.99]],[[179.11,1625.43],[223.55,1625.43],[267.99,1625.43],[312.43,1625.43]],[[179.11,1672.56],[223.55,1672.56],[267.99,1672.56],[312.43,1672.56]],[[179.11,1717.0],[223.55,1717.0],[267.99,1717.0],[312.43,1717.0]],[[179.11,1761.44],[223.55,1761.44],[267.99,1761.44],[312.43,1761.44]],[[179.11,1805.88],[223.55,1805.88],[267.99,1805.88],[312.43,1805.88]],[[179.11,1850.32],[223.55,1850.32],[267.99,1850.32],[312.43,1850.32]],[[421.51,1447.67],[465.95,1447.67],[510.39,1447.67],[554.83,1447.67]],[[421.51,1492.11],[465.95,1492.11],[510.39,1492.11],[554.83,1492.11]],[[421.51,1536.55],[465.95,1536.55],[510.39,1536.55],[554.83,1536.55]],[[421.51,1580.99],[465.95,1580.99],[510.39,1580.99],[554.83,1580.99]],[[421.51,1625.43],[465.95,1625.43],[510.39,1625.43],[554.83,1625.43]],[[421.51,1672.56],[465.95,1672.56],[510.39,1672.56],[554.83,1672.56]],[[421.51,1717.0],[465.95,1717.0],[510.39,1717.0],[554.83,1717.0]],[[421.51,1761.44],[465.95,1761.44],[510.39,1761.44],[554.83,1761.44]],[[421.51,1805.88],[465.95,1805.88],[510.39,1805.88],[554.83,1805.88]],[[421.51,1850.32],[465.95,1850.32],[510.39,1850.32],[554.83,1850.32]],[[663.91,1447.67],[708.35,1447.67],[752.79,1447.67],[797.23,1447.67]],[[663.91,1492.11],[708.35,1492.11],[752.79,1492.11],[797.23,1492.11]],[[663.91,1536.55],[708.35,1536.55],[752.79,1536.55],[797.23,1536.55]],[[663.91,1580.99],[708.35,1580.99],[752.79,1580.99],[797.23,1580.99]],[[663.91,1625.43],[708.35,1625.43],[752.79,1625.43],[797.23,1625.43]],[[663.91,1672.56],[708.35,1672.56],[752.79,1672.56],[797.23,1672.56]],[[663.91,1717.0],[708.35,1717.0],[752.79,1717.0],[797.23,1717.0]],[[663.91,1761.44],[708.35,1761.44],[752.79,1761.44],[797.23,1761.44]],[[663.91,1805.88],[708.35,1805.88],[752.79,1805.88],[797.23,1805.88]],[[663.91,1850.32],[708.35,1850.32],[752.79,1850.32],[797.23,1850.32]],[[906.31,1447.67],[950.75,1447.67],[995.19,1447.67],[1039.63,1447.67]],[[906.31,1492.11],[950.75,1492.11],[995.19,1492.11],[1039.63,1492.11]],[[906.31,1536.55],[950.75,1536.55],[995.19,1536.55],[1039.63,1536.55]],[[906.31,1580.99],[950.75,1580.99],[995.19,1580.99],[1039.63,1580.99]],[[906.31,1625.43],[950.75,1625.43],[995.19,1625.43],[1039.63,1625.43]],[[906.31,1672.56],[950.75,1672.56],[995.19,1672.56],[1039.63,1672.56]],[[906.31,1717.0],[950.75,1717.0],[995.19,1717.0],[1039.63,1717.0]],[[906.31,1761.44],[950.75,1761.44],[995.19,1761.44],[1039.63,1761.44]],[[906.31,1805.88],[950.75,1805.88],[995.19,1805.88],[1039.63,1805.88]],[[906.31,1850.32],[950.75,1850.32],[995.19,1850.32],[1039.63,1850.32]],[[1148.71,1447.67],[1193.15,1447.67],[1237.59,1447.67],[1282.03,1447.67]],[[1148.71,1492.11],[1193.15,1492.11],[1237.59,1492.11],[1282.03,1492.11]],[[1148.71,1536.55],[1193.15,1536.55],[1237.59,1536.55],[1282.03,1536.55]],[[1148.71,1580.99],[1193.15,1580.99],[1237.59,1580.99],[1282.03,1580.99]],[[1148.71,1625.43],[1193.15,1625.43],[1237.59,1625.43],[1282.03,1625.43]],[[1148.71,1672.56],[1193.15,1672.56],[1237.59,1672.56],[1282.03,1672.56]],[[1148.71,1717.0],[1193.15,1717.0],[1237.59,1717.0],[1282.03,1717.0]],[[1148.71,1761.44],[1193.15,1761.44],[1237.59,1761.44],[1282.03,1761.44]],[[1148.71,1805.88],[1193.15,1805.88],[1237.59,1805.88],[1282.03,1805.88]],[[1148.71,1850.32],[1193.15,1850.32],[1237.59,1850.32],[1282.03,1850.32]]]};
+  const blocks2 = [];
+  for (let b = 0; b < 5; b++) for (let g = 0; g < 2; g++) {
+    const items = [];
+    for (let r = g * 5; r < g * 5 + 5; r++) for (let o = 0; o < 4; o++) items.push({ q: b * 10 + r, o, u: T2.ans[b * 10 + r][o][0], v: T2.ans[b * 10 + r][o][1] });
+    blocks2.push({ items, ring: T2.rAns, outR: T2.rAns + 5, disc: Math.round(T2.rAns * 0.72) });
+  }
+  blocks2.push({ items: T2.mapel.map(([u, v], i) => ({ s: i, u, v })), ring: T2.rId, outR: T2.rId + 3, disc: 7, subj: true });
+  for (const [k, f] of Object.entries(T2.fields)) {
+    const items = [];
+    f.slots.forEach((sl, ci) => sl.forEach(([u, v], oi) => items.push({ f: k, ci, oi, u, v })));
+    blocks2.push({ items, ring: T2.rId, outR: T2.rId + 2.6, disc: 7, field: k, search: 4 });
+  }
 
   // blok bubble: 10 blok jawaban (5 kolom x 2 grup baris) + 1 blok mapel
   const blocks = [];
@@ -262,8 +294,8 @@ const OMR = (() => {
     return (u, v) => { const w = h[6] * u + h[7] * v + 1; return [(h[0] * u + h[1] * v + h[2]) / w, (h[3] * u + h[4] * v + h[5]) / w]; };
   }
 
-  function findFrame(img) {
-    const { w, h, d } = img, W1 = w + 1;
+  function findShapes(img) {
+    const { w, h, d } = img, W1 = w + 1, L = Math.max(w, h);
     const I = new Float64Array(W1 * (h + 1));
     for (let y = 0; y < h; y++) { let s = 0; for (let x = 0; x < w; x++) { s += d[y * w + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + s; } }
     const R = Math.max(8, Math.round(Math.min(w, h) / 40));
@@ -277,15 +309,16 @@ const OMR = (() => {
       }
     }
     const lab = new Int32Array(w * h), st = new Int32Array(w * h);
-    const cands = []; let id = 0;
+    const frames = [], marks = []; let id = 0;
+    const qa = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
     for (let s0 = 0; s0 < w * h; s0++) {
       if (!m[s0] || lab[s0]) continue;
       id++; let sp = 0; st[sp++] = s0; lab[s0] = id;
-      let mnx = w, mxx = 0, mny = h, mxy = 0, n = 0;
-      let e = [[1e9, 0], [-1e9, 0], [-1e9, 0], [1e9, 0]];
+      let mnx = w, mxx = -1, mny = h, mxy = -1, n = 0, sx = 0, sy = 0;
+      let e = [[1e9, 0], [-1e9, 0], [-1e9, 0], [1e9, 0]], ax = [0, 0, 0, 0];
       while (sp) {
-        const p = st[--sp], x = p % w, y = (p - x) / w; n++;
-        if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y;
+        const p = st[--sp], x = p % w, y = (p - x) / w; n++; sx += x; sy += y;
+        if (x < mnx) { mnx = x; ax[0] = p; } if (x > mxx) { mxx = x; ax[1] = p; } if (y < mny) { mny = y; ax[2] = p; } if (y > mxy) { mxy = y; ax[3] = p; }
         const a = x + y, b = x - y;
         if (a < e[0][0]) e[0] = [a, p]; if (b > e[1][0]) e[1] = [b, p]; if (a > e[2][0]) e[2] = [a, p]; if (b < e[3][0]) e[3] = [b, p];
         if (x > 0 && m[p - 1] && !lab[p - 1]) { lab[p - 1] = id; st[sp++] = p - 1; }
@@ -293,12 +326,45 @@ const OMR = (() => {
         if (y > 0 && m[p - w] && !lab[p - w]) { lab[p - w] = id; st[sp++] = p - w; }
         if (y < h - 1 && m[p + w] && !lab[p + w]) { lab[p + w] = id; st[sp++] = p + w; }
       }
+      const P = p => [p % w, (p - p % w) / w];
       const area = (mxx - mnx) * (mxy - mny);
-      if (area < 0.12 * w * h) continue;
-      if (n / area > 0.6) continue;
-      cands.push({ area, pts: e.map(([, p]) => [p % w, (p - p % w) / w]) });
+      if (area >= 0.12 * w * h && n / area <= 0.6) frames.push({ area, pts: e.map(([, p]) => P(p)) });
+      // penanda sudut: kotak hitam pejal
+      const side = Math.sqrt(n);
+      if (side >= 0.006 * L && side <= 0.06 * L && mnx > 0 && mny > 0 && mxx < w - 1 && mxy < h - 1) {
+        const bw = mxx - mnx + 1, bh = mxy - mny + 1;
+        if (bw / bh > 0.4 && bw / bh < 2.5) {
+          const q1 = e.map(([, p]) => P(p)), q2 = [P(ax[2]), P(ax[1]), P(ax[3]), P(ax[0])];
+          const fill = n / Math.max(1, Math.max(qa(q1), qa(q2)));
+          if (fill > 0.8 && fill < 1.38) marks.push({ c: [sx / n + 0.5, sy / n + 0.5], s: side, fill });
+        }
+      }
     }
-    return cands.sort((a, b) => b.area - a.area).slice(0, 6).map(c => c.pts);
+    return { frames: frames.sort((a, b) => b.area - a.area).slice(0, 6).map(c => c.pts), marks };
+  }
+
+  // pilih 4 penanda yang membentuk persegi panjang sebesar mungkin dengan rasio LJK
+  function markQuads(marks) {
+    const c = marks.filter(m => m.fill > 0.86 && m.fill < 1.36).sort((a, b) => b.s - a.s).slice(0, 14), out = [];
+    const n = c.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) for (let l = k + 1; l < n; l++) {
+      const g = [c[i], c[j], c[k], c[l]], sz = g.map(x => x.s);
+      if (Math.max(...sz) > 2.2 * Math.min(...sz)) continue;
+      const cx = g.reduce((s, x) => s + x.c[0], 0) / 4, cy = g.reduce((s, x) => s + x.c[1], 0) / 4;
+      const q = g.map(x => x.c).sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+      const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const s1 = (L(q[0], q[1]) + L(q[2], q[3])) / 2, s2 = (L(q[1], q[2]) + L(q[3], q[0])) / 2;
+      const r = Math.min(s1, s2) / Math.max(s1, s2);
+      if (r < 0.45 || r > 0.95) continue;
+      // cembung
+      let sg = 0, ok = true;
+      for (let t = 0; t < 4; t++) { const a = q[t], b = q[(t + 1) % 4], d = q[(t + 2) % 4]; const cr = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]); if (t === 0) sg = Math.sign(cr); else if (Math.sign(cr) !== sg) ok = false; }
+      if (!ok) continue;
+      const area = s1 * s2;
+      if (area < 20 * Math.max(...sz) ** 2) continue;
+      out.push({ q, score: area * (1 - Math.abs(r - 0.687)) });
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, 6).map(o => o.q);
   }
 
   function sampler(img) {
@@ -323,13 +389,32 @@ const OMR = (() => {
 
   function pct(a, p) { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))]; }
 
+  const discCache = {};
+  function discOf(r) {
+    if (discCache[r]) return discCache[r];
+    const st = r >= 9 ? 1.5 : 1.2, out = [];
+    for (let y = -r; y <= r; y += st) for (let x = -r; x <= r; x += st) if (x * x + y * y <= r * r) out.push([x, y]);
+    return (discCache[r] = out);
+  }
+
   function locate(img) {
-    const frames = findFrame(img);
-    if (!frames.length) return { fail: 'frame' };
+    const { frames, marks } = findShapes(img);
     const S = sampler(img);
+    let best = { q: -1e9 };
+    // LJK v2: 4 kotak penanda sudut
+    const probe2 = blocks2.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
+    for (const q of markQuads(marks)) for (let r = 0; r < 4; r++) {
+      const c = [0, 1, 2, 3].map(i => q[(i + r) % 4]);
+      const h = solveH(T2.marks, c);
+      let sc = -1e9;
+      for (let du = -6; du <= 6; du += 3) for (let dv = -6; dv <= 6; dv += 3) sc = Math.max(sc, ringScore(S, h, probe2, du, dv, T2.rAns, T2.rAns + 5));
+      if (sc > best.q) best = { H: h, corners: c, q: sc, v: 2 };
+    }
+    if (best.q >= 12) return { ...best, S };
+    // LJK v1: bingkai hitam
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    let H = null, bestQ = -1e9, corners = null;
     const probe = blocks.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
+    let b1 = { q: -1e9 };
     for (const [P0, P1, P2, P3] of frames) {
       const land = dist(P0, P1) + dist(P2, P3) > dist(P0, P3) + dist(P1, P2);
       const cands = land ? [[P1, P2, P3, P0], [P3, P0, P1, P2]] : [[P0, P1, P2, P3], [P2, P3, P0, P1]];
@@ -337,29 +422,36 @@ const OMR = (() => {
         const h = solveH(T.frame, c);
         let q = -1e9;
         for (let du = -12; du <= 12; du += 6) for (let dv = -12; dv <= 12; dv += 6) q = Math.max(q, ringScore(S, h, probe, du, dv, 13.5, 19));
-        if (q > bestQ) { bestQ = q; H = h; corners = c; }
+        if (q > b1.q) b1 = { H: h, corners: c, q, v: 1 };
       }
     }
-    if (bestQ < 8) return { fail: 'bubble', q: bestQ };
-    return { H, corners, q: bestQ, S };
+    if (b1.q >= 25) return { ...b1, S };
+    const big = marks.filter(m => m.fill > 0.86 && m.fill < 1.36).sort((a, b) => b.s - a.s).slice(0, 4);
+    if (big.length >= 3 && big[2].s > 0.6 * big[0].s && big[0].s > 0.012 * Math.max(img.w, img.h)) return { fail: 'corner' };
+    if (!frames.length && marks.length < 4) return { fail: 'frame' };
+    return { fail: 'bubble', q: Math.max(best.q, b1.q) };
   }
 
   function read(img) {
     const L = locate(img);
-    if (L.fail === 'frame') return { ok: false, error: 'Bingkai hitam LJK tidak ditemukan. Pastikan seluruh lembar (keempat sudut bingkai) masuk foto, dengan sedikit latar di sekelilingnya.' };
+    if (L.fail === 'frame') return { ok: false, error: 'LJK tidak ditemukan. Pastikan seluruh lembar masuk foto (untuk LJK baru: keempat kotak hitam di sudut), dengan sedikit latar di sekelilingnya.' };
+    if (L.fail === 'corner') return { ok: false, error: 'Salah satu kotak hitam di sudut LJK tidak terlihat. Foto ulang dengan keempat kotak sudut masuk ke dalam foto.' };
     if (L.fail) return { ok: false, error: 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
-    const { H, corners, S } = L;
-    // hitam acuan: garis bingkai
+    const { H, corners, S, v } = L;
+    const BL = v === 2 ? blocks2 : blocks;
+    // hitam acuan
     const blk = [];
-    for (let t = 0.05; t < 0.95; t += 0.02) {
-      for (const [u, v] of [[63, 62 + t * 1824], [1361.5, 62 + t * 1824], [60 + t * 1305, 65], [60 + t * 1305, 1883]]) { const p = H(u, v); blk.push(S(p[0], p[1])); }
+    if (v === 2) { for (const [u, w] of T2.marks) for (let a = -12; a <= 12; a += 4) for (let b = -12; b <= 12; b += 4) { const p = H(u + a, w + b); blk.push(S(p[0], p[1])); } }
+    else for (let t = 0.05; t < 0.95; t += 0.02) {
+      for (const [u, w] of [[63, 62 + t * 1824], [1361.5, 62 + t * 1824], [60 + t * 1305, 65], [60 + t * 1305, 1883]]) { const p = H(u, w); blk.push(S(p[0], p[1])); }
     }
-    const K = pct(blk, 0.3);
-    const bubbles = [], subj = [];
+    const K = pct(blk, v === 2 ? 0.5 : 0.3);
+    const bubbles = [], subj = [], ids = [];
     let qual = 0;
-    const offs = blocks.map(B => {
+    const offs = BL.map(B => {
+      const R = B.search || (v === 2 ? 8 : 12), stp = R >= 8 ? 2 : 1;
       let best = { s: -1e9, du: 0, dv: 0 };
-      for (let du = -12; du <= 12; du += 2) for (let dv = -12; dv <= 12; dv += 2) {
+      for (let du = -R; du <= R; du += stp) for (let dv = -R; dv <= R; dv += stp) {
         const s = ringScore(S, H, B.items, du, dv, B.ring, B.outR); if (s > best.s) best = { s, du, dv };
       }
       const c0 = best;
@@ -377,35 +469,36 @@ const OMR = (() => {
       const cu = sol(bu), cv = sol(bv2);
       return (o) => { const x = [1, (o.cu - 700) / 600, (o.cv - 1300) / 600]; return [x.reduce((a, v, i) => a + v * cu[i], 0), x.reduce((a, v, i) => a + v * cv[i], 0)]; };
     };
-    let f1 = fit(offs);
-    let inl = offs.filter(o => { const [a, b] = f1(o); return Math.hypot(o.du - a, o.dv - b) < 4; });
+    const lim = v === 2 ? 3 : 4;
+    const f1 = fit(offs);
+    const inl = offs.filter(o => { const [a, b] = f1(o); return Math.hypot(o.du - a, o.dv - b) < lim; });
     if (inl.length >= 5) {
       const f2 = fit(inl);
-      for (const o of offs) { const [a, b] = f2(o); if (Math.hypot(o.du - a, o.dv - b) >= 4) { o.du = a; o.dv = b; o.fixed = true; } }
+      for (const o of offs) { const [a, b] = f2(o); if (Math.hypot(o.du - a, o.dv - b) >= lim) { o.du = a; o.dv = b; o.fixed = true; } }
     }
-    blocks.forEach((B, bi) => {
+    BL.forEach((B, bi) => {
       const best = offs[bi];
-      if (!B.subj) qual += best.s / 10;
-      // putih acuan blok: celah antar baris/kolom
+      if (!B.subj && !B.field) qual += best.s / 10;
       const wh = [];
       for (const it of B.items) for (const [c, si] of OUTV) { const p = H(it.u + best.du + c * B.outR, it.v + best.dv + si * B.outR); wh.push(S(p[0], p[1])); }
-      const Wt = pct(wh, 0.85);
+      const Wt = pct(wh, 0.85), D = B.disc ? discOf(B.disc) : DISC;
       for (const it of B.items) {
         let g = 0;
-        for (const [x, y] of DISC) { const p = H(it.u + best.du + x, it.v + best.dv + y); g += S(p[0], p[1]); }
-        g /= DISC.length;
+        for (const [x, y] of D) { const p = H(it.u + best.du + x, it.v + best.dv + y); g += S(p[0], p[1]); }
+        g /= D.length;
         const dk = Math.max(0, Math.min(1, (Wt - g) / Math.max(30, Wt - K)));
-        const c = H(it.u + best.du, it.v + best.dv), e = H(it.u + best.du + 14, it.v + best.dv);
+        const c = H(it.u + best.du, it.v + best.dv), e = H(it.u + best.du + (B.ring || 14), it.v + best.dv);
         const rec = { ...it, d: dk, x: c[0], y: c[1], r: Math.hypot(e[0] - c[0], e[1] - c[1]) };
-        (B.subj ? subj : bubbles).push(rec);
+        (B.subj ? subj : B.field ? ids : bubbles).push(rec);
       }
     });
-    // keputusan
+    // keputusan jawaban
     const base = pct(bubbles.map(b => b.d), 0.5);
     const per = Array.from({ length: 50 }, (_, q) => bubbles.filter(b => b.q === q).sort((a, b) => a.o - b.o));
     const maxes = per.map(p => Math.max(...p.map(b => b.d)));
     const fillRef = pct(maxes, 0.85);
-    const Th = base + Math.max(0.12, 0.5 * (fillRef - base));
+    const add = Math.max(0.12, 0.5 * (fillRef - base));
+    const Th = base + add;
     const answers = [], unsure = [];
     per.forEach((p, q) => {
       const s = [...p].sort((a, b) => b.d - a.d);
@@ -418,10 +511,43 @@ const OMR = (() => {
       if (Math.abs(s[0].d - Th) < 0.08 || (on.length > 1 && a !== '*')) unsure.push(q);
     });
     const sb = pct(subj.map(b => b.d), 0.5), ss = [...subj].sort((a, b) => b.d - a.d);
-    const sT = sb + Math.max(0.12, 0.5 * (fillRef - base));
+    const sT = sb + add;
     let mapel = -1;
     if (ss[0].d > sT && !(ss[1].d > sT && ss[0].d - ss[1].d < 0.3)) mapel = ss[0].s;
-    return { ok: true, answers, unsure, mapel, quality: qual, corners, bubbles, subj, thr: Th, base, fillRef };
+    if (qual < (v === 2 ? 18 : 20)) return { ok: false, error: v === 2 ? 'LJK terdeteksi, tetapi posisinya tidak dapat dipastikan. Foto ulang dengan keempat kotak hitam di sudut masuk ke dalam foto.' : 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
+    const res = { ok: true, v, answers, unsure, mapel, quality: qual, corners, bubbles, subj, thr: Th, base, fillRef };
+    if (v === 2) res.id = decodeId(ids, Math.max(0.15, add));
+    return res;
+  }
+
+  // identitas LJK v2: tiap kolom = satu huruf/angka
+  function decodeId(ids, add) {
+    const raw = {}, unsure = new Set(), idBase = pct(ids.map(x => x.d), 0.5);
+    for (const [k, f] of Object.entries(T2.fields)) {
+      const arr = ids.filter(x => x.f === k), th = (arr.length < 8 ? idBase : pct(arr.map(x => x.d), 0.5)) + add;
+      raw[k] = f.slots.map((_, ci) => {
+        const col = arr.filter(x => x.ci === ci).sort((a, b) => b.d - a.d);
+        let ch = '';
+        if (col[0].d > th) ch = (col[1] && col[1].d > th && col[0].d - col[1].d < 0.25) ? '?' : f.opts[col[0].oi];
+        if (ch === '?' || Math.abs(col[0].d - th) < 0.07) unsure.add(k);
+        return ch;
+      });
+    }
+    const dig = a => a.join('');
+    const nama = raw.nama.map(c => c || ' ').join('').replace(/\s+/g, ' ').trim();
+    const pad = a => a.some(c => c) ? a.map(c => c || '_').join('') : '';
+    const t = raw.tingkat[0], r = raw.rombel[0];
+    const kelas = t && r && t !== '?' && r !== '?' ? t + r : '';
+    const ab = dig(raw.absen);
+    const absen = /^\d{1,2}$/.test(ab) && +ab > 0 ? +ab : null;
+    // tanggal asesmen -> YYYY-MM-DD (kosong bila tidak lengkap)
+    const d1 = raw.tgl1[0], d2 = raw.tgl2[0], bl = raw.bln[0], th = raw.thn[0];
+    let tanggal = '';
+    if (d2 && d2 !== '?' && bl && bl !== '?' && th && th !== '?' && d1 !== '?') {
+      const dd = +((d1 || '0') + d2), mm = +bl;
+      if (dd >= 1 && dd <= 31) tanggal = `${th}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+    }
+    return { nama, nopes: pad(raw.nopes), nisn: pad(raw.nisn), kelas, absen, ruang: dig(raw.ruang).replace('?', ''), tanggal, unsure: [...unsure], raw };
   }
 
   function grade(answers, key) {
@@ -444,7 +570,7 @@ const OMR = (() => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const M = OMR.MAPEL;
-const S = { keys: {}, results: {}, mode: 'local', col: null, kMapel: 0, kDraft: null, queue: [], cur: null, lastAbsen: 0 };
+const S = { keys: {}, results: {}, siswa: {}, mode: 'local', col: null, kMapel: (() => { try { const v = JSON.parse(localStorage.getItem('ljk-mapel')); return Number.isInteger(v) && v >= 0 ? v : -1; } catch { return -1; } })(), kDraft: null, queue: [], cur: null, lastAbsen: 0 };
 const LS = 'ljk-montong-v1';
 let toastT;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
@@ -452,7 +578,7 @@ function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
 
 // ---------- penyimpanan ----------
-function saveLocal() { lsSet(LS, { keys: S.keys, results: S.results }); }
+function saveLocal() { lsSet(LS, { keys: S.keys, results: S.results, siswa: S.siswa }); }
 async function putKeys() {
   if (S.mode === 'db') await S.col.doc('kunci').set({ keys: S.keys }); else saveLocal();
 }
@@ -468,7 +594,7 @@ async function delResult(id) {
   markDel(id);
   renderRekap();
 }
-function initLocal() { const d = lsGet(LS, {}); S.keys = d.keys || {}; S.results = d.results || {}; $('#storeNote').textContent = 'Data tersimpan di browser HP ini'; renderAll(); }
+function initLocal() { const d = lsGet(LS, {}); S.keys = d.keys || {}; S.results = d.results || {}; S.siswa = d.siswa || {}; $('#storeNote').textContent = 'Data tersimpan di browser HP ini'; renderAll(); }
 // ---------- penilaian ----------
 function keyOf(m) { return (S.keys[m] || '').padEnd(50, '-'); }
 function nSoal(m) { return [...(S.keys[m] || '')].filter(c => 'ABCD'.includes(c)).length; }
@@ -517,7 +643,7 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
 // ---------- alur scan ----------
 async function enqueue(files) {
   if (!files.length) return;
-  if (!$('#kelasNow').value) { $('#homeMsg').innerHTML = '<div class="msg bad">Pilih kelas dulu.</div>'; return; }
+  if (S.kMapel < 0) { $('#homeMsg').innerHTML = `<div class="msg bad">Pilih mata pelajaran dulu di menu <a href="#kunci">Kunci</a>. Satu HP dipakai untuk satu mata pelajaran.</div>`; return; }
   $('#homeMsg').innerHTML = '';
   showScan('busy', 'Menyiapkan gambar…');
   const items = [];
@@ -535,7 +661,9 @@ function showScan(w, t) {
 function resId(kelas, m, absen) { return `r-${kelas.replace(/[^A-Za-z0-9]/g, '_').toUpperCase()}-${m}-${absen}`; }
 function autoName() {
   const k = S.cur ? S.cur.kelas : '', a = $('#rAbsen').value.trim();
-  if (!k || !a || $('#rNama').value) return;
+  if (!k || !a) return;
+  const sr = sisOf(k, a); if (sr) { $('#rNama').value = sr.nama; return; }
+  if ($('#rNama').value) return;
   const hit = Object.values(S.results).find(x => x.kelas.toUpperCase() === k && String(x.absen) === a && x.nama);
   if (hit) $('#rNama').value = hit.nama;
 }
@@ -550,6 +678,14 @@ function renderRes() {
   if (m < 0) msgs.push(['bad', 'Bubble mata pelajaran tidak terbaca. Pilih mapel di bawah.']);
   else if (c.mapelGuess) msgs.push(['warn', `Bubble mapel kosong — memakai mapel terakhir (${M[m]}). Pastikan sudah benar.`]);
   if (m >= 0 && !has) msgs.push(['warn', `Kunci jawaban ${M[m]} belum diisi. Hasil tetap bisa disimpan; nilai muncul setelah kunci diisi.`]);
+  if (c.idr) {
+    const nm = { nama: 'nama', nopes: 'no. peserta', nisn: 'NISN', tingkat: 'kelas', rombel: 'kelas', absen: 'no. absen', ruang: 'ruang', tgl1: 'tanggal', tgl2: 'tanggal', bln: 'tanggal', thn: 'tanggal' };
+    const u = [...new Set(c.idr.unsure.map(k => nm[k]))];
+    if (!c.idr.kelas) u.unshift('kelas (tidak terbaca, memakai pilihan kelas)');
+    if (!c.idr.tanggal) u.push('tanggal asesmen (tidak terbaca)');
+    if (!c.idr.absen) u.unshift('no. absen (tidak terbaca, diisi otomatis)');
+    if (u.length) msgs.push(['warn', 'Periksa identitas: ' + u.join(', ') + '.']);
+  }
   if (dbl) msgs.push(['bad', `${dbl} soal dijawab ganda (*), dihitung salah.`]);
   if (c.unsure.size) msgs.push(['warn', `${c.unsure.size} soal ditandai kuning: bacaan kurang yakin, mohon dicek.`]);
   $('#rMsg').innerHTML = msgs.map(([t, x]) => `<div class="msg ${t}">${esc(x)}</div>`).join('');
@@ -595,14 +731,15 @@ async function nextItem() {
     return;
   }
   if (it.live) { L.lastAns = r.answers; L.lastMapel = r.mapel; L.same = false; }
-  const kelas = $('#kelasNow').value;
-  let m = r.mapel, guess = false; const prevM = lsGet('ljk-last-mapel', -1);
-  if (m < 0 && prevM >= 0) { m = prevM; guess = true; }
+  const idr = r.id || null, hitS = idr ? sisFind(idr.nopes, idr.nisn) : null;
+  const kelas = hitS ? hitS.kelas : idr && KELAS.includes(idr.kelas) ? idr.kelas : $('#kelasNow').value;
+  const lm = r.mapel; let m = S.kMapel, guess = false;
   const ov = parseInt($('#absenNext').value, 10); $('#absenNext').value = '';
-  const absen = ov > 0 ? ov : m >= 0 ? nextAbsen(kelas, m) : 1;
-  S.cur = { ...it, live: !!it.live, r, ans: r.answers.map(a => a || '_'), unsure: new Set(r.unsure), mapel: m, mapelGuess: guess, kelas, absen, savedId: null };
-  $('#rMapel').value = m; $('#rAbsen').value = absen; $('#rNama').value = ''; $('#rKelasTxt').textContent = kelas; $('#rSaved').innerHTML = '';
-  autoName(); nextLabel();
+  const absen = ov > 0 ? ov : hitS ? hitS.absen : idr && idr.absen ? idr.absen : m >= 0 && kelas ? nextAbsen(kelas, m) : 1;
+  S.cur = { ...it, live: !!it.live, r, ans: r.answers.map(a => a || '_'), unsure: new Set(r.unsure), mapel: m, ljkMapel: lm, mapelGuess: guess, kelas, absen, idr, savedId: null };
+  $('#rMapel').value = m; $('#rAbsen').value = absen; $('#rNama').value = (sisOf(kelas, absen) || {}).nama || (idr && idr.nama ? idr.nama : ''); $('#rKelas').value = kelas; $('#rSaved').innerHTML = '';
+  $('#rIdRow').hidden = !idr; $('#rNopes').value = idr ? idr.nopes : ''; $('#rNisn').value = idr ? idr.nisn : ''; $('#rRuang').value = idr ? idr.ruang : ''; $('#rTgl').value = idr ? idr.tanggal : '';
+  if (!(idr && idr.nama)) autoName(); nextLabel();
   showScan('res'); renderRes(); window.scrollTo(0, 0);
   const ok = await persist(false);
   if (ok && S.queue.length) { setTimeout(nextItem, 400); return; }
@@ -618,14 +755,18 @@ async function persist(force) {
   const need = (h, btn) => { say(h); $('#bSave').hidden = false; $('#bSave').textContent = btn; return false; };
   if (m < 0) return need('<div class="msg bad">Bubble mapel tidak terbaca. Pilih mata pelajaran — hasil langsung tersimpan.</div>', 'Simpan');
   if (!(absen > 0 && absen < 1000)) return need('<div class="msg bad">Isi no. absen (angka).</div>', 'Simpan');
+  if (!c.kelas) return need('<div class="msg bad">Kelas tidak terbaca dari lembar. Pilih kelas — hasil langsung tersimpan.</div>', 'Simpan');
   const id = resId(c.kelas, m, absen);
   if (id !== c.savedId && S.results[id] && !force) return need(`<div class="msg warn">Absen ${absen} kelas ${esc(c.kelas)} untuk ${esc(M[m])} sudah ada. Ubah no. absen, atau tekan “Timpa hasil lama”.</div>`, 'Timpa hasil lama');
   try {
     if (c.savedId && c.savedId !== id) await delResult(c.savedId);
-    await putResult(id, { kelas: c.kelas, absen, nama, mapel: m, ans: c.ans.join(''), t: Date.now() });
+    await putResult(id, { kelas: c.kelas, absen, nama, mapel: m, ans: c.ans.join(''), t: Date.now(), ...(c.idr ? { nopes: $('#rNopes').value.trim(), nisn: $('#rNisn').value.trim(), ruang: $('#rRuang').value.trim(), tanggal: $('#rTgl').value } : {}) });
     c.savedId = id; c.mapel = m; c.absen = absen; lsSet('ljk-last-mapel', m);
     const sc = score(c.ans.join(''), m);
     say(`<div class="msg ok">✓ Tersimpan otomatis — ${esc(c.kelas)} · absen ${absen} · ${esc(M[m])}${sc.n ? ` · nilai ${fmt(sc.nilai)}` : ''}</div>`);
+    if (c.ljkMapel >= 0 && c.ljkMapel !== m) $('#rSaved').insertAdjacentHTML('beforeend', `<div class="msg warn">Bubble mapel di lembar ini terbaca <b>${esc(M[c.ljkMapel])}</b>, tetapi disimpan sebagai <b>${esc(M[m])}</b>. Periksa apakah lembar ini salah tumpukan.</div>`);
+    if (!sc.n) $('#rSaved').insertAdjacentHTML('beforeend', `<div class="msg warn">Kunci ${esc(M[m])} belum diisi — nilai muncul setelah kunci disimpan di menu <a href="#kunci">Kunci</a>.</div>`);
+    if (S.siswa[c.kelas] && !sisOf(c.kelas, absen)) $('#rSaved').insertAdjacentHTML('beforeend', `<div class="msg warn">No. absen ${absen} tidak ada di daftar siswa ${esc(c.kelas)}. Periksa no. absen.</div>`);
     $('#bSave').hidden = true;
     return true;
   } catch (e) { return need(`<div class="msg bad">Gagal menyimpan (${esc(e.code || e.message)}).</div>`, 'Coba simpan lagi'); }
@@ -651,6 +792,13 @@ function goNext() {
 }
 // ---------- kunci ----------
 function renderKunci() {
+  const am = S.kMapel;
+  $('#kMapelSel').innerHTML = (am < 0 ? '<option value="-1">— pilih mata pelajaran —</option>' : '') + M.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+  $('#kMapelSel').value = String(am);
+  $('#rMapel').innerHTML = am < 0 ? '<option value="-1">— pilih di menu Kunci —</option>' : `<option value="${am}">${esc(M[am])}</option>`; $('#rMapel').disabled = true;
+  $('#kCard').hidden = am < 0;
+  if (am < 0) return;
+  $('#kTitle').textContent = `Kunci jawaban ${M[am]}`;
   $('#kChips').innerHTML = M.map((n, i) => `<button class="chip${i === S.kMapel ? ' on' : ''}" data-m="${i}">${esc(n)} <em>${nSoal(i) || '–'}</em></button>`).join('');
   if (!S.kDraft) S.kDraft = keyOf(S.kMapel).split('');
   const d = S.kDraft;
@@ -664,24 +812,29 @@ function setKMapel(m) { S.kMapel = m; S.kDraft = null; $('#kMsg').innerHTML = ''
 // ---------- rekap ----------
 function rowsFor(kelas, m) {
   return Object.entries(S.results).filter(([, r]) => (kelas === '*' || r.kelas === kelas) && (m === '*' || r.mapel === +m))
-    .map(([id, r]) => ({ id, ...r, ...score(r.ans, r.mapel) }))
+    .map(([id, r]) => { const sr = sisOf(r.kelas, r.absen); return { id, ...r, nama: sr ? sr.nama : r.nama, nisn: r.nisn || (sr && sr.nisn) || '', nopes: r.nopes || (sr && sr.nopes) || '', ...score(r.ans, r.mapel) }; })
     .sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.mapel - b.mapel || a.absen - b.absen);
 }
 function kelasAll() { return [...new Set(Object.values(S.results).map(r => r.kelas))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true })); }
 function renderRekap() {
-  const ks = kelasAll(), fk = $('#fKelas'), fm = $('#fMapel'), vk = fk.value || lsGet('ljk-fk', '*'), vm = fm.value || lsGet('ljk-fm', '*');
-  fk.innerHTML = `<option value="*">Semua kelas</option>` + ks.map(k => `<option>${esc(k)}</option>`).join('');
-  fm.innerHTML = `<option value="*">Semua mapel</option>` + M.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
-  fk.value = ks.includes(vk) ? vk : '*'; fm.value = vm;
-  if (fm.value === '') fm.value = '*';
+  const am = S.kMapel, fk = $('#fKelas'), fm = $('#fMapel');
+  const ks = am < 0 ? [] : [...new Set(Object.values(S.results).filter(r => r.mapel === am).map(r => r.kelas))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+  const vk = fk.value || lsGet('ljk-fk', '') || $('#kelasNow').value;
+  fk.innerHTML = ks.length ? ks.map(k => `<option>${esc(k)}</option>`).join('') : '<option value="">— belum ada —</option>';
+  fk.value = ks.includes(vk) ? vk : (ks[0] || '');
+  fm.innerHTML = `<option value="${am}"></option>`; fm.value = String(am);
+  $('#fMapelTx').innerHTML = am < 0 ? '<a href="#kunci">Pilih di menu Kunci</a>' : esc(M[am]);
   $('#kelasList').innerHTML = ks.map(k => `<option value="${esc(k)}">`).join('');
   const rows = rowsFor(fk.value, fm.value), vals = rows.map(r => r.nilai).filter(v => v != null);
   const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 : null;
-  $('#rkTitle').textContent = `Rekap ${fk.value === '*' ? 'semua kelas' : 'kelas ' + fk.value} · ${fm.value === '*' ? 'semua mapel' : M[+fm.value]}`;
+  $('#rkTitle').textContent = am < 0 ? 'Rekap nilai' : `Rekap nilai ${M[am]}${fk.value ? ' · kelas ' + fk.value : ''}`;
   $('#rkStats').innerHTML = [['Lembar', rows.length], ['Rata-rata', fmt(avg)], ['Tertinggi', fmt(vals.length ? Math.max(...vals) : null)], ['Terendah', fmt(vals.length ? Math.min(...vals) : null)]].map(([a, b]) => `<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('');
   $('#rkTab').innerHTML = rows.length ? `<thead><tr><th class="n">Absen</th><th>Nama</th>${fk.value === '*' ? '<th>Kelas</th>' : ''}${fm.value === '*' ? '<th>Mapel</th>' : ''}<th class="n hide-s">B/S/K</th><th class="n">Nilai</th><th></th></tr></thead><tbody>` +
     rows.map(r => `<tr><td class="n">${r.absen}</td><td>${esc(r.nama) || '<span class="mute">–</span>'}</td>${fk.value === '*' ? `<td>${esc(r.kelas)}</td>` : ''}${fm.value === '*' ? `<td>${esc(M[r.mapel])}</td>` : ''}<td class="n hide-s">${r.n ? `${r.b}/${r.s}/${r.k}` : '–'}</td><td class="n"><b>${fmt(r.nilai)}</b></td><td class="n del"><button data-del="${esc(r.id)}" aria-label="Hapus">✕</button></td></tr>`).join('') + '</tbody>'
-    : `<tbody><tr><td class="mute" style="padding:18px 6px">Belum ada hasil untuk pilihan ini. Hasil scan yang disimpan akan muncul di sini.</td></tr></tbody>`;
+    : am < 0 ? `<tbody><tr><td class="mute" style="padding:18px 6px">Pilih mata pelajaran dulu di menu Kunci.</td></tr></tbody>` : `<tbody><tr><td class="mute" style="padding:18px 6px">Belum ada hasil untuk pilihan ini. Hasil scan yang disimpan akan muncul di sini.</td></tr></tbody>`;
+  const sk = fk.value !== '*' && fm.value !== '*' && S.siswa[fk.value];
+  const miss = sk ? Object.entries(sk).filter(([a]) => !rows.some(r => String(r.absen) === a)).sort((x, y) => x[0] - y[0]) : [];
+  $('#rkMiss').innerHTML = miss.length ? `<div class="msg warn" style="margin-bottom:14px"><b>Belum dikoreksi (${miss.length}):</b> ${miss.map(([a, x]) => `${a}. ${esc(x.nama)}`).join(', ')}</div>` : sk && rows.length ? '<div class="msg ok" style="margin-bottom:14px">Semua siswa di daftar kelas ini sudah dikoreksi.</div>' : '';
   $('#xOne').disabled = $('#xCopy').disabled = !rows.length; $('#xAll').disabled = !Object.keys(S.results).length;
 }
 function sheetName(s, used) { let n = s.replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 28), b = n, i = 2; while (used.has(n)) n = b.slice(0, 26) + ' ' + i++; used.add(n); return n; }
@@ -696,11 +849,11 @@ function buildBook(kelas, mapel) {
     const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) / 100 : '';
     ringkas.push([kl, M[m], rows.length, avg, vals.length ? Math.max(...vals) : '', vals.length ? Math.min(...vals) : '']);
     const aoa = [['Rekap Nilai ASAS 2026/2027 — UPT SMP Negeri 1 Montong'], ['Kelas', kl, '', 'Mata pelajaran', M[m], '', 'Jumlah soal', idx.length], [],
-      ['No', 'No. Absen', 'Nama', 'Benar', 'Salah', 'Kosong', 'Nilai', ...idx.map(i => i + 1)],
-      ['', '', 'KUNCI', '', '', '', '', ...idx.map(i => k[i])]];
-    rows.forEach((r, n) => aoa.push([n + 1, r.absen, r.nama, r.b, r.s, r.k, r.nilai ?? '', ...idx.map(i => { const a = r.ans[i]; return a === '_' ? '' : a === k[i] ? a : a.toLowerCase(); })]));
-    aoa.push([], ['', '', 'Rata-rata', '', '', '', avg], ['', '', 'Huruf kecil = jawaban salah, * = jawaban ganda, kosong = tidak dijawab']);
-    const ws = XL.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 4 }, { wch: 9 }, { wch: 26 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, ...idx.map(() => ({ wch: 3.5 }))];
+      ['No', 'No. Absen', 'Nama', 'No. Peserta', 'NISN', 'Ruang', 'Tanggal', 'Benar', 'Salah', 'Kosong', 'Nilai', ...idx.map(i => i + 1)],
+      ['', '', 'KUNCI', '', '', '', '', '', '', '', '', ...idx.map(i => k[i])]];
+    rows.forEach((r, n) => aoa.push([n + 1, r.absen, r.nama, r.nopes || '', r.nisn || '', r.ruang || '', r.tanggal || '', r.b, r.s, r.k, r.nilai ?? '', ...idx.map(i => { const a = r.ans[i]; return a === '_' ? '' : a === k[i] ? a : a.toLowerCase(); })]));
+    aoa.push([], ['', '', 'Rata-rata', '', '', '', '', '', '', '', avg], ['', '', 'Huruf kecil = jawaban salah, * = jawaban ganda, kosong = tidak dijawab']);
+    const ws = XL.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 4 }, { wch: 9 }, { wch: 26 }, { wch: 16 }, { wch: 12 }, { wch: 7 }, { wch: 11 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, { wch: 7 }, ...idx.map(() => ({ wch: 3.5 }))];
     ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }];
     XL.utils.book_append_sheet(wb, ws, sheetName(`${kl} ${M[m]}`, used));
     if (!idx.length) continue;
@@ -724,9 +877,9 @@ async function exportXlsx(all) {
   try {
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     const buf = window.XLSX.write(buildBook(kelas, mapel), { type: 'array', bookType: 'xlsx' });
-    const nm = `Rekap ASAS ${kelas === '*' ? 'semua kelas' : kelas}${mapel === '*' ? '' : ' ' + M[+mapel]}.xlsx`.replace(/[\\\/:*?"<>|.]+(?=.*\.xlsx$)/g, ' ');
+    const nm = `Rekap ASAS ${kelas === '*' ? 'semua kelas' : kelas}${mapel === '*' ? '' : ' ' + M[+mapel]}.xlsx`.replace(/[\\\/:*?"<>|.]+(?=.*\.xlsx$)/g, ' ').replace(/ +/g, ' ');
     saveBlob(nm, new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    msg.innerHTML = '<div class="msg ok">File Excel disimpan.</div>';
+    msg.innerHTML = `<div class="msg ok">File <b>${esc(nm)}</b> tersimpan di folder Download.</div><div class="msg warn">Bila file tidak bisa dibuka, HP belum punya aplikasi pembuka Excel. Pasang salah satu dari Play Store: <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.docs.editors.sheets" target="_blank" rel="noopener">Google Spreadsheet</a>, <a href="https://play.google.com/store/apps/details?id=com.microsoft.office.excel" target="_blank" rel="noopener">Microsoft Excel</a>, atau <a href="https://play.google.com/store/apps/details?id=cn.wps.moffice_eng" target="_blank" rel="noopener">WPS Office</a>.</div>`;
   } catch (e) {
     msg.innerHTML = `<div class="msg bad">Gagal membuat Excel (${esc(e.message)}). Pastikan HP terhubung internet.</div>`;
   }
@@ -737,11 +890,75 @@ function saveBlob(name, blob) {
 }
 async function copyTable() {
   const rows = rowsFor($('#fKelas').value, $('#fMapel').value);
-  const t = [['Kelas', 'Mapel', 'No. Absen', 'Nama', 'Benar', 'Salah', 'Kosong', 'Nilai'].join('\t'), ...rows.map(r => [r.kelas, M[r.mapel], r.absen, r.nama, r.b, r.s, r.k, fmt(r.nilai)].join('\t'))].join('\n');
+  const t = [['Kelas', 'Mapel', 'No. Absen', 'Nama', 'No. Peserta', 'NISN', 'Ruang', 'Tanggal', 'Benar', 'Salah', 'Kosong', 'Nilai'].join('\t'), ...rows.map(r => [r.kelas, M[r.mapel], r.absen, r.nama, r.nopes || '', r.nisn || '', r.ruang || '', r.tanggal || '', r.b, r.s, r.k, fmt(r.nilai)].join('\t'))].join('\n');
   try { await navigator.clipboard.writeText(t); $('#xMsg').innerHTML = '<div class="msg ok">Tabel tersalin. Tempel di Excel / Google Sheets.</div>'; }
   catch { $('#xMsg').innerHTML = '<div class="msg bad">Browser menolak menyalin.</div>'; }
 }
 
+// ---------- daftar siswa ----------
+function normKelas(v) { let t = String(v ?? '').toUpperCase().replace(/KELAS/g, '').replace(/[\s.\-_\/]/g, ''); t = t.replace(/^IX/, '9').replace(/^VIII/, '8').replace(/^VII/, '7'); return KELAS.includes(t) ? t : ''; }
+function sisOf(k, a) { const d = S.siswa[k]; return d && d[String(a)] || null; }
+function sisFind(nopes, nisn) {
+  const np = String(nopes || '').replace(/\D/g, ''), ns = String(nisn || '').replace(/\D/g, '');
+  if (!np && !ns) return null;
+  for (const [k, d] of Object.entries(S.siswa)) for (const [a, x] of Object.entries(d)) if ((np && x.nopes === np) || (ns && x.nisn === ns)) return { kelas: k, absen: +a, ...x };
+  return null;
+}
+function renderSis() {
+  const ks = Object.keys(S.siswa).sort((a, b) => a.localeCompare(b, 'id', { numeric: true })), n = ks.reduce((t, k) => t + Object.keys(S.siswa[k]).length, 0);
+  $('#sisInfo').textContent = n ? `${n} siswa di ${ks.length} kelas (${ks.join(', ')}). Saat scan, nama siswa terisi otomatis dari daftar ini, dan rekap menampilkan nama, kelas, dan nilai.` : 'Belum ada daftar. Masukkan file Excel/CSV berisi kolom Kelas, No. Absen, dan Nama (NISN dan No. Peserta boleh ditambahkan) agar nama siswa terisi otomatis saat scan.';
+  $('#sisDel').hidden = !n; $('#sisDel').textContent = 'Hapus daftar'; delete $('#sisDel').dataset.sure;
+  updHome();
+}
+async function sisImport(f) {
+  const msg = h => { $('#sisMsg').innerHTML = h; };
+  msg('<div class="msg">Membaca daftar siswa…</div>');
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = window.XLSX.read(await f.arrayBuffer(), { type: 'array' }), all = {};
+    let add = 0, skip = 0;
+    for (const sn of wb.SheetNames) {
+      const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false });
+      let h = -1, c = null;
+      for (let i = 0; i < Math.min(20, rows.length) && h < 0; i++) {
+        const r = rows[i].map(v => String(v).toLowerCase().trim());
+        let ab = r.findIndex(v => /absen/.test(v)); if (ab < 0) ab = r.findIndex(v => /^no\.?$|^no\.? ?urut/.test(v));
+        const t = { kelas: r.findIndex(v => /kelas|rombel/.test(v)), absen: ab, nama: r.findIndex(v => /nama/.test(v)), nisn: r.findIndex(v => /nisn/.test(v)), nopes: r.findIndex(v => /peserta|nopes/.test(v)) };
+        if (t.nama >= 0 && t.absen >= 0) { h = i; c = t; }
+      }
+      if (h < 0) continue;
+      const kSheet = normKelas(sn);
+      for (const r of rows.slice(h + 1)) {
+        const nama = String(r[c.nama] || '').trim().replace(/\s+/g, ' '), absen = parseInt(r[c.absen], 10), kelas = c.kelas >= 0 ? normKelas(r[c.kelas]) || kSheet : kSheet;
+        if (!nama && !(absen > 0)) continue;
+        if (!nama || !(absen > 0) || !kelas) { skip++; continue; }
+        const x = { nama }, nisn = c.nisn >= 0 ? String(r[c.nisn]).replace(/\D/g, '') : '', nopes = c.nopes >= 0 ? String(r[c.nopes]).replace(/\D/g, '') : '';
+        if (nisn) x.nisn = nisn; if (nopes) x.nopes = nopes;
+        (all[kelas] ||= {})[absen] = x; add++;
+      }
+    }
+    if (!add) throw new Error('kolom Nama dan No. Absen tidak ditemukan, atau kelas tidak dikenali (7A–9F). Gunakan “Unduh format Excel”');
+    Object.assign(S.siswa, all); saveLocal(); renderSis(); renderRekap();
+    msg(`<div class="msg ok">${add} siswa dimasukkan (${Object.keys(all).join(', ')}).${skip ? ` ${skip} baris dilewati karena kelas, no. absen, atau nama tidak lengkap.` : ''} Kelas yang ada di file menggantikan daftar lama kelas tersebut.</div>`);
+  } catch (e) { msg(`<div class="msg bad">Gagal membaca daftar: ${esc(e.message)}.</div>`); }
+}
+$('#sisLoad').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) sisImport(f); });
+$('#sisTpl').addEventListener('click', async () => {
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const XL = window.XLSX, wb = XL.utils.book_new(), ws = XL.utils.aoa_to_sheet([['Kelas', 'No. Absen', 'Nama', 'NISN', 'No. Peserta'], ['7A', 1, '', '', '']]);
+    ws['!cols'] = [{ wch: 7 }, { wch: 10 }, { wch: 32 }, { wch: 13 }, { wch: 17 }];
+    XL.utils.book_append_sheet(wb, ws, 'Daftar Siswa');
+    const pt = XL.utils.aoa_to_sheet([['Petunjuk'], ['1. Isi satu baris per siswa. Kolom Kelas, No. Absen, dan Nama wajib; NISN dan No. Peserta boleh dikosongkan.'], ['2. Tulis kelas seperti 7A, 8B, 9F (VII A juga dikenali).'], ['3. Semua kelas boleh dalam satu sheet, atau satu sheet per kelas dengan nama sheet = kelas.'], ['4. Simpan, lalu di aplikasi: Rekap nilai → Daftar siswa → Masukkan daftar siswa.']]);
+    pt['!cols'] = [{ wch: 100 }]; XL.utils.book_append_sheet(wb, pt, 'Petunjuk');
+    saveBlob('Format daftar siswa.xlsx', new Blob([XL.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  } catch (e) { $('#sisMsg').innerHTML = `<div class="msg bad">Gagal membuat format (${esc(e.message)}). Pastikan HP terhubung internet.</div>`; }
+});
+$('#sisDel').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yakin hapus semua daftar?'; return; }
+  S.siswa = {}; saveLocal(); renderSis(); renderRekap(); $('#sisMsg').innerHTML = '<div class="msg ok">Daftar siswa dihapus. Hasil koreksi tidak terhapus.</div>';
+});
 // ---------- penyimpanan HP saja ----------
 function markPend() { }
 function markDel() { }
@@ -783,7 +1000,7 @@ function tick() {
   if (!L.on) return;
   const v = $('#vid'), lv = $('#lv');
   if (v.videoWidth) {
-    const W = v.videoWidth, H = v.videoHeight, f = 720 / Math.max(W, H), now = performance.now(), diag = Math.hypot(W, H);
+    const W = v.videoWidth, H = v.videoHeight, f = 1000 / Math.max(W, H), now = performance.now(), diag = Math.hypot(W, H);
     small.width = Math.round(W * f); small.height = Math.round(H * f);
     small.getContext('2d', { willReadFrequently: true }).drawImage(v, 0, 0, small.width, small.height);
     const gsm = grayOf(small), loc = OMR.locate(gsm);
@@ -830,7 +1047,7 @@ function capture() {
 }
 
 // ---------- tampilan ----------
-function renderAll() { renderKunci(); renderRekap(); if (S.cur) renderRes(); }
+function renderAll() { renderKunci(); renderSis(); renderRekap(); if (S.cur) renderRes(); }
 function route() {
   const v = ['scan', 'kunci', 'rekap'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scan';
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
@@ -838,12 +1055,12 @@ function route() {
   if (v === 'rekap') renderRekap(); if (v === 'kunci') renderKunci();
 }
 $('#rMapel').innerHTML = `<option value="-1">— pilih mapel —</option>` + M.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
-$('#kelasNow').innerHTML = '<option value="">— pilih kelas —</option>' + KELAS.map(k => `<option>${k}</option>`).join('');
+$('#kelasNow').innerHTML = '<option value="">— dari lembar (LJK baru) —</option>' + KELAS.map(k => `<option>${k}</option>`).join('');
 $('#kelasNow').value = KELAS.includes(lsGet('ljk-kelas', '')) ? lsGet('ljk-kelas', '') : '';
 function updHome() {
-  const ok = !!$('#kelasNow').value;
-  document.querySelectorAll('.drop .btn').forEach(b => b.classList.toggle('off', !ok));
-  $('#kelasHint').textContent = ok ? 'No. absen otomatis melanjutkan data kelas ini. Isi kolom di samping hanya bila ingin mulai dari nomor lain.' : 'Pilih kelas dulu untuk mulai memindai.';
+  $('#mapelNow').innerHTML = S.kMapel < 0 ? '<span style="color:var(--bad)">Mata pelajaran belum dipilih.</span> <a href="#kunci">Pilih di menu Kunci</a>' : `Mata pelajaran: ${esc(M[S.kMapel])}${nSoal(S.kMapel) ? ` · kunci ${nSoal(S.kMapel)} soal` : ' · <a href="#kunci">kunci belum diisi</a>'}`;
+  const kn = $('#kelasNow').value, ns = kn && S.siswa[kn] ? Object.keys(S.siswa[kn]).length : 0;
+  $('#kelasHint').textContent = (kn ? 'LJK baru: kelas, no. absen & nama dibaca dari lembar. LJK lama: memakai kelas ini, no. absen melanjutkan otomatis.' : 'LJK baru: kelas, no. absen & nama dibaca dari lembar. Untuk LJK lama, pilih kelas dulu.') + (ns ? ` Daftar siswa ${kn}: ${ns} nama — nama terisi otomatis.` : '');
 }
 $('#kelasNow').addEventListener('change', e => { lsSet('ljk-kelas', e.target.value); $('#absenNext').value = ''; updHome(); });
 updHome();
@@ -854,6 +1071,9 @@ $('#scanRes').addEventListener('pointerdown', e => { if (!e.target.closest('#bNe
 $('#rMapel').addEventListener('change', () => { if (S.cur) S.cur.mapelGuess = false; renderRes(); persist(false); });
 $('#rAbsen').addEventListener('change', () => { $('#rNama').value = ''; autoName(); persist(false); });
 $('#rNama').addEventListener('change', () => persist(false));
+$('#rKelas').innerHTML = '<option value="">— pilih —</option>' + KELAS.map(k => `<option>${k}</option>`).join('');
+$('#rKelas').addEventListener('change', e => { if (S.cur) { S.cur.kelas = e.target.value; autoName(); persist(false); } });
+['#rNopes', '#rNisn', '#rRuang', '#rTgl'].forEach(q => $(q).addEventListener('change', () => persist(false)));
 $('#rGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b || !S.cur) return;
   const q = +b.dataset.q, cyc = ['A', 'B', 'C', 'D', '_'], a = S.cur.ans[q];
@@ -873,13 +1093,14 @@ $('#bUndo').addEventListener('click', async () => {
 });
 $('#bLive').addEventListener('click', () => {
   try { L.ac = L.ac || new (window.AudioContext || window.webkitAudioContext)(); L.ac.resume && L.ac.resume(); } catch { }
-  if (!$('#kelasNow').value) return; $('#homeMsg').innerHTML = ''; L.armed = true; L.lastPts = null; openLive();
+  if (S.kMapel < 0) { $('#homeMsg').innerHTML = `<div class="msg bad">Pilih mata pelajaran dulu di menu <a href="#kunci">Kunci</a>. Satu HP dipakai untuk satu mata pelajaran.</div>`; return; }
+  $('#homeMsg').innerHTML = ''; L.armed = true; L.lastPts = null; openLive();
 });
 $('#lvClose').addEventListener('click', closeLive);
 $('#lvShot').addEventListener('click', capture);
 document.addEventListener('visibilitychange', () => { if (document.hidden && L.stream && !L.on) closeLive(); });
 $('#bkSave').addEventListener('click', () => {
-  saveBlob(`cadangan-koreksi-ljk-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ app: 'ljk-montong', v: 1, keys: S.keys, results: S.results })], { type: 'application/json' }));
+  saveBlob(`cadangan-koreksi-ljk-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ app: 'ljk-montong', v: 1, keys: S.keys, results: S.results, siswa: S.siswa })], { type: 'application/json' }));
   toast('Cadangan diunduh');
 });
 $('#bkLoad').addEventListener('change', async e => {
@@ -889,8 +1110,18 @@ $('#bkLoad').addEventListener('change', async e => {
     if (d.app !== 'ljk-montong') throw new Error('bukan file cadangan aplikasi ini');
     let n = 0; for (const [id, r] of Object.entries(d.results || {})) if (/^r-/.test(id) && r && typeof r.ans === 'string') { S.results[id] = r; markPend(id); n++; }
     for (const [m, k] of Object.entries(d.keys || {})) if (typeof k === 'string' && !S.keys[m]) S.keys[m] = k;
+    for (const [kl, x] of Object.entries(d.siswa || {})) if (KELAS.includes(kl) && x && typeof x === 'object') S.siswa[kl] = x;
     saveLocal(); renderAll(); $('#xMsg').innerHTML = `<div class="msg ok">${n} hasil dipulihkan.</div>`;
   } catch (er) { $('#xMsg').innerHTML = `<div class="msg bad">Gagal memulihkan: ${esc(er.message)}.</div>`; }
+});
+$('#kMapelSel').addEventListener('change', e => {
+  const v = +e.target.value, old = S.kMapel; if (v < 0 || v === old) return;
+  if (old >= 0) {
+    const n = Object.values(S.results).filter(r => r.mapel === old).length;
+    if (!confirm(`Ganti mata pelajaran dari ${M[old]} ke ${M[v]}?\n\nKunci dan ${n} hasil ${M[old]} tetap tersimpan di HP ini, tetapi tidak ditampilkan. Menu Scan, Kunci, dan Rekap nilai hanya untuk ${M[v]}.`)) { e.target.value = String(old); return; }
+  }
+  lsSet('ljk-mapel', v); $('#fKelas').value = ''; setKMapel(v); renderRekap(); updHome(); $('#absenNext').value = '';
+  toast(`Mata pelajaran: ${M[v]}`);
 });
 $('#kChips').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setKMapel(+b.dataset.m); });
 $('#kGrid').addEventListener('click', e => {
@@ -909,11 +1140,10 @@ $('#kScan').addEventListener('change', async e => {
   try {
     const [it] = await fileToCanvases(f), r = OMR.read(grayOf(it.canvas));
     if (!r.ok) { $('#kMsg').innerHTML = `<div class="msg bad">${esc(r.error)}</div>`; return; }
-    if (r.mapel >= 0) S.kMapel = r.mapel;
     const last = r.answers.reduce((l, a, i) => a ? i : l, -1);
     S.kDraft = r.answers.map((a, i) => i > last ? '-' : 'ABCD'.includes(a) ? a : '-');
     const gaps = r.answers.slice(0, last + 1).filter(a => !'ABCD'.includes(a) || !a).length;
-    $('#kMsg').innerHTML = `<div class="msg ${gaps || r.mapel < 0 ? 'warn' : 'ok'}">Terbaca ${last + 1} soal untuk ${esc(M[S.kMapel])}${r.mapel < 0 ? ' (bubble mapel kosong — mapel yang sedang dipilih dipakai)' : ''}${gaps ? `, ${gaps} nomor kosong/ganda` : ''}. Periksa lalu tekan Simpan.</div>`;
+    $('#kMsg').innerHTML = `<div class="msg ${gaps || (r.mapel >= 0 && r.mapel !== S.kMapel) ? 'warn' : 'ok'}">Terbaca ${last + 1} soal untuk ${esc(M[S.kMapel])}${r.mapel >= 0 && r.mapel !== S.kMapel ? ` (bubble mapel di lembar: ${esc(M[r.mapel])} — tetap dipakai untuk ${esc(M[S.kMapel])})` : ''}${gaps ? `, ${gaps} nomor kosong/ganda` : ''}. Periksa lalu tekan Simpan.</div>`;
     renderKunci();
   } catch (er) { $('#kMsg').innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
 });
