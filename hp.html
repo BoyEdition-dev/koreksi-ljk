@@ -400,18 +400,7 @@ const OMR = (() => {
   function locate(img) {
     const { frames, marks } = findShapes(img);
     const S = sampler(img);
-    let best = { q: -1e9 };
-    // LJK v2: 4 kotak penanda sudut
-    const probe2 = blocks2.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
-    for (const q of markQuads(marks)) for (let r = 0; r < 4; r++) {
-      const c = [0, 1, 2, 3].map(i => q[(i + r) % 4]);
-      const h = solveH(T2.marks, c);
-      let sc = -1e9;
-      for (let du = -6; du <= 6; du += 3) for (let dv = -6; dv <= 6; dv += 3) sc = Math.max(sc, ringScore(S, h, probe2, du, dv, T2.rAns, T2.rAns + 5));
-      if (sc > best.q) best = { H: h, corners: c, q: sc, v: 2 };
-    }
-    if (best.q >= 12) return { ...best, S };
-    // LJK v1: bingkai hitam
+    // LJK v1 (bingkai hitam) dicoba dulu: murah, dan bila yakin langsung dipakai
     const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     const probe = blocks.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
     let b1 = { q: -1e9 };
@@ -426,10 +415,67 @@ const OMR = (() => {
       }
     }
     if (b1.q >= 25) return { ...b1, S };
+    // LJK v2: 4 kotak penanda sudut
+    let best = { q: -1e9 };
+    const probe2 = blocks2.slice(0, 10).flatMap(b => b.items.filter((_, i) => i % 3 === 0));
+    for (const q of markQuads(marks)) for (let r = 0; r < 4; r++) {
+      const c = [0, 1, 2, 3].map(i => q[(i + r) % 4]);
+      const h = solveH(T2.marks, c);
+      let sc = -1e9;
+      for (let du = -6; du <= 6; du += 3) for (let dv = -6; dv <= 6; dv += 3) sc = Math.max(sc, ringScore(S, h, probe2, du, dv, T2.rAns, T2.rAns + 5));
+      if (sc > best.q) best = { H: h, corners: c, q: sc, v: 2 };
+    }
+    if (best.q >= 12) return { ...best, S };
+    // cahaya redup / kontras rendah: ambang LJK lama seperti versi sebelumnya
     const big = marks.filter(m => m.fill > 0.86 && m.fill < 1.36).sort((a, b) => b.s - a.s).slice(0, 4);
-    if (big.length >= 3 && big[2].s > 0.6 * big[0].s && big[0].s > 0.012 * Math.max(img.w, img.h)) return { fail: 'corner' };
+    const v2ish = big.length >= 3 && big[2].s > 0.6 * big[0].s && big[0].s > 0.012 * Math.max(img.w, img.h);
+    if (b1.q >= 8 && !v2ish) return { ...b1, S };
+    if (v2ish) return { fail: 'corner' };
     if (!frames.length && marks.length < 4) return { fail: 'frame' };
     return { fail: 'bubble', q: Math.max(best.q, b1.q) };
+  }
+
+  // perhalus sudut bingkai LJK lama: cari tepi luar bingkai di sepanjang keempat sisi, lalu tarik garis
+  function refineFrame(S, H) {
+    const F = T.frame, cx = (F[0][0] + F[2][0]) / 2, cy = (F[0][1] + F[2][1]) / 2, lines = [];
+    for (let k = 0; k < 4; k++) {
+      const A = F[k], B = F[(k + 1) % 4], tu = B[0] - A[0], tv = B[1] - A[1], len = Math.hypot(tu, tv);
+      let nu = -tv / len, nv = tu / len;
+      if (((A[0] + B[0]) / 2 - cx) * nu + ((A[1] + B[1]) / 2 - cy) * nv < 0) { nu = -nu; nv = -nv; }
+      const pts = [];
+      for (let t = 0.06; t <= 0.94; t += 0.02) {
+        const u0 = A[0] + tu * t, v0 = A[1] + tv * t, prof = [];
+        for (let s = -28; s <= 28; s += 0.5) { const p = H(u0 + nu * s, v0 + nv * s); prof.push(S(p[0], p[1])); }
+        let bg = 0, bi = -1;
+        for (let i = 4; i < prof.length - 4; i++) { const g = prof[i + 4] - prof[i - 4]; if (g > bg) { bg = g; bi = i; } }
+        if (bi < 0 || bg < 12) continue;
+        // tepi harus dari hitam (bingkai) ke terang (kertas di luar bingkai)
+        const inner = prof[Math.max(0, bi - 6)], outer = prof[Math.min(prof.length - 1, bi + 6)];
+        if (outer - inner < 12) continue;
+        const sg = -28 + bi * 0.5, p = H(u0 + nu * sg, v0 + nv * sg); pts.push(p);
+      }
+      if (pts.length < 12) return null;
+      let L = fitLine(pts);
+      const res = pts.map(p => Math.abs((p[0] - L.x) * L.nx + (p[1] - L.y) * L.ny)), md = pct(res, 0.5);
+      const keep = pts.filter((p, i) => res[i] <= Math.max(1, 2.5 * md));
+      if (keep.length < 10) return null;
+      lines.push(fitLine(keep));
+    }
+    const C = [];
+    for (let k = 0; k < 4; k++) {
+      const a = lines[(k + 3) % 4], b = lines[k], det = a.nx * b.ny - a.ny * b.nx;
+      if (Math.abs(det) < 1e-6) return null;
+      const ca = a.nx * a.x + a.ny * a.y, cb = b.nx * b.x + b.ny * b.y;
+      C.push([(ca * b.ny - a.ny * cb) / det, (a.nx * cb - ca * b.nx) / det]);
+    }
+    for (let k = 0; k < 4; k++) { const p = H(F[k][0], F[k][1]); if (Math.hypot(p[0] - C[k][0], p[1] - C[k][1]) > 0.04 * Math.hypot(...[H(F[0][0], F[0][1]), H(F[2][0], F[2][1])].reduce((a, b) => [a[0] - b[0], a[1] - b[1]]))) return null; }
+    return { H: solveH(F, C), corners: C };
+  }
+  function fitLine(pts) {
+    const n = pts.length, x = pts.reduce((a, p) => a + p[0], 0) / n, y = pts.reduce((a, p) => a + p[1], 0) / n;
+    let sxx = 0, syy = 0, sxy = 0; for (const p of pts) { const dx = p[0] - x, dy = p[1] - y; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+    const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); // arah garis
+    return { x, y, nx: -Math.sin(th), ny: Math.cos(th) };
   }
 
   function read(img) {
@@ -437,7 +483,8 @@ const OMR = (() => {
     if (L.fail === 'frame') return { ok: false, error: 'LJK tidak ditemukan. Pastikan seluruh lembar masuk foto (untuk LJK baru: keempat kotak hitam di sudut), dengan sedikit latar di sekelilingnya.' };
     if (L.fail === 'corner') return { ok: false, error: 'Salah satu kotak hitam di sudut LJK tidak terlihat. Foto ulang dengan keempat kotak sudut masuk ke dalam foto.' };
     if (L.fail) return { ok: false, error: 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
-    const { H, corners, S, v } = L;
+    const { S, v } = L; let { H, corners } = L;
+    if (v === 1) { const rf = refineFrame(S, H); if (rf) { H = rf.H; corners = rf.corners; } }
     const BL = v === 2 ? blocks2 : blocks;
     // hitam acuan
     const blk = [];
@@ -514,7 +561,7 @@ const OMR = (() => {
     const sT = sb + add;
     let mapel = -1;
     if (ss[0].d > sT && !(ss[1].d > sT && ss[0].d - ss[1].d < 0.3)) mapel = ss[0].s;
-    if (qual < (v === 2 ? 18 : 20)) return { ok: false, error: v === 2 ? 'LJK terdeteksi, tetapi posisinya tidak dapat dipastikan. Foto ulang dengan keempat kotak hitam di sudut masuk ke dalam foto.' : 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
+    if (qual < (v === 2 ? 18 : 6)) return { ok: false, error: v === 2 ? 'LJK terdeteksi, tetapi posisinya tidak dapat dipastikan. Foto ulang dengan keempat kotak hitam di sudut masuk ke dalam foto.' : 'Lembar terdeteksi, tetapi bubble jawaban tidak terbaca jelas. Foto ulang lebih dekat, tegak lurus, dan dengan cahaya merata.' };
     const res = { ok: true, v, answers, unsure, mapel, quality: qual, corners, bubbles, subj, thr: Th, base, fillRef };
     if (v === 2) res.id = decodeId(ids, Math.max(0.15, add));
     return res;
@@ -688,6 +735,7 @@ function renderRes() {
   }
   if (dbl) msgs.push(['bad', `${dbl} soal dijawab ganda (*), dihitung salah.`]);
   if (c.unsure.size) msgs.push(['warn', `${c.unsure.size} soal ditandai kuning: bacaan kurang yakin, mohon dicek.`]);
+  { const nd = c.ans.filter(a => a === '*').length; if (nd >= 5) msgs.push(['bad', `${nd} soal terbaca ganda (*). Kemungkinan foto gelap, berbayang, atau memantulkan cahaya — periksa atau foto ulang.`]); }
   $('#rMsg').innerHTML = msgs.map(([t, x]) => `<div class="msg ${t}">${esc(x)}</div>`).join('');
   $('#rGrid').innerHTML = c.ans.map((a, q) => {
     const kk = k[q], inKey = has && 'ABCD'.includes(kk);
@@ -722,7 +770,21 @@ async function nextItem() {
   if (it.error) { S.cur = null; showScan('home'); $('#homeMsg').innerHTML = `<div class="msg bad">${esc(it.error)}</div>`; if (S.queue.length) setTimeout(nextItem, 1500); return; }
   showScan('busy', `Membaca ${it.name}${S.queue.length ? ` (sisa ${S.queue.length})` : ''}…`);
   await nextFrame();
-  const r = OMR.read(grayOf(it.canvas));
+  let r = OMR.read(grayOf(it.canvas));
+  const nDbl = x => x.answers.filter(a => a === '*').length;
+  if (r.ok && it.live && L.stream) {
+    // bacaan meragukan: ambil foto kedua dari kamera dan bandingkan
+    if (r.quality < 40 || r.unsure.length > 3 || nDbl(r) >= 2) {
+      showScan('busy', 'Memeriksa ulang dengan foto kedua…'); await nextFrame();
+      const v = $('#vid'), r2 = v.videoWidth ? OMR.read(grayOf(toCanvas(v, v.videoWidth, v.videoHeight))) : { ok: false };
+      if (r2.ok) {
+        const dif = r.answers.map((a, i) => a !== r2.answers[i] ? i : -1).filter(i => i >= 0);
+        if (dif.length > 3) { S.cur = null; showScan('home'); L.armed = true; L.note = { text: 'Hasil belum stabil (dua foto berbeda). Tahan HP lebih diam dan pastikan cahaya cukup.', until: performance.now() + 4000 }; openLive(); return; }
+        if (r2.quality > r.quality) { r2.unsure.push(...dif); r = r2; } else r.unsure.push(...dif);
+      }
+    }
+    if (nDbl(r) >= 5) { S.cur = null; showScan('home'); L.armed = true; L.note = { text: `Banyak jawaban terbaca ganda (${nDbl(r)} soal) — cahaya kurang atau ada pantulan. Tambah cahaya / ubah sudut HP.`, until: performance.now() + 4500 }; openLive(); return; }
+  }
   if (!r.ok && it.live) { S.cur = null; showScan('home'); L.armed = true; L.note = { text: 'Belum terbaca: ' + r.error, until: performance.now() + 3500 }; openLive(); return; }
   if (!r.ok) {
     S.cur = null; showScan('home');
